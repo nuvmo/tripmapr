@@ -237,6 +237,9 @@ function undoToast() {
   margin: 0;
   font-size: 1.35rem;
   text-align: center;
+  background: var(--color-surface);
+  padding: 0.3rem 1.25rem;
+  border-radius: 999px;
 }
 
 .app-header h1 em {
