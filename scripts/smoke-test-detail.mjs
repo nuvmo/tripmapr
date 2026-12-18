@@ -13,14 +13,7 @@ await page.screenshot({ path: '/tmp/wyb-detail-0-default.png' });
 const shapeCount = await page.locator('svg.map-svg path.country-shape').count();
 console.log('shapes at 50m default:', shapeCount);
 
-const riverLakeCount = await page.evaluate(() => ({
-  rivers: document.querySelectorAll('.river-shape').length,
-  lakes: document.querySelectorAll('.lake-shape').length,
-  opacity: getComputedStyle(document.querySelector('.physical-layer')).opacity,
-}));
-console.log('rivers/lakes loaded (hidden at default zoom):', riverLakeCount);
-
-// Zoom in near Europe to see detail + rivers/lakes fade in
+// Zoom in near Europe to see detail load in
 for (let i = 0; i < 4; i++) {
   await page.locator('.map-zoom__btn[aria-label="Zoom in"]').click();
   await page.waitForTimeout(300);
@@ -30,11 +23,6 @@ await page.screenshot({ path: '/tmp/wyb-detail-1-zoomed.png' });
 
 const shapeCountZoomed = await page.locator('svg.map-svg path.country-shape').count();
 console.log('shapes after zooming in (should be 10m, more features):', shapeCountZoomed);
-
-const opacityAfter = await page.evaluate(
-  () => getComputedStyle(document.querySelector('.physical-layer')).opacity,
-);
-console.log('physical layer opacity after zoom:', opacityAfter);
 
 // France should still be clickable/selectable after the hi-res swap
 const idx = await page.evaluate(() => {

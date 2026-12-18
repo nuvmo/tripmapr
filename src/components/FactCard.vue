@@ -6,6 +6,8 @@ import { useVisitedStore } from '../stores/visited';
 
 const props = defineProps<{
   country: Country;
+  readonly?: boolean;
+  visited?: boolean;
 }>();
 
 const visited = useVisitedStore();
@@ -47,6 +49,7 @@ function shuffle() {
       </div>
 
       <button
+        v-if="!readonly"
         type="button"
         class="fact-card__toggle"
         :class="{ 'fact-card__toggle--active': visited.isVisited(country.code) }"
@@ -55,6 +58,9 @@ function shuffle() {
         <FontAwesomeIcon :icon="visited.isVisited(country.code) ? 'check' : 'plus'" />
         {{ visited.isVisited(country.code) ? 'Visited — remove' : 'Mark as visited' }}
       </button>
+      <span v-else-if="props.visited" class="fact-card__toggle fact-card__toggle--active fact-card__toggle--badge">
+        <FontAwesomeIcon icon="check" /> Visited
+      </span>
     </header>
 
     <div v-if="currentFact" class="fact-card__fact">
@@ -129,6 +135,10 @@ function shuffle() {
 .fact-card__toggle--active {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
+}
+
+.fact-card__toggle--badge {
+  cursor: default;
 }
 
 .fact-card__fact {

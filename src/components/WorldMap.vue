@@ -11,6 +11,7 @@ import { countries, type Country } from '../data/countries.generated';
 const props = defineProps<{
   selectedCode: string | null;
   continentFilter: Set<string>;
+  visitedCodes?: Set<string> | null;
 }>();
 
 const emit = defineEmits<{
@@ -28,14 +29,7 @@ interface Shape {
   d: string;
 }
 
-interface PhysicalShape {
-  id: string;
-  d: string;
-}
-
 const shapes = ref<Shape[]>([]);
-const rivers = ref<PhysicalShape[]>([]);
-const lakes = ref<PhysicalShape[]>([]);
 const hoveredId = ref<string | null>(null);
 const loadError = ref(false);
 const zoomScale = ref(1);
@@ -45,8 +39,7 @@ const VIEWBOX_WIDTH = 960;
 const VIEWBOX_HEIGHT = 500;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
-// Past this zoom level we swap country borders for the 10m-resolution dataset
-// and fade in rivers/lakes — both would just be noise at the world-view scale.
+// Past this zoom level we swap country borders for the 10m-resolution dataset.
 const HIGH_DETAIL_ZOOM = 2.5;
 
 const svgEl = ref<SVGSVGElement | null>(null);
@@ -56,29 +49,11 @@ let projection: GeoProjection | null = null;
 let pathGen: GeoPath | null = null;
 let baseFeaturesById: Map<string, any> = new Map();
 
-const physicalOpacity = computed(() =>
-  Math.min(1, Math.max(0, (zoomScale.value - 1.5) / (HIGH_DETAIL_ZOOM - 1.5))),
-);
-
 async function loadCountries(resolution: '50m' | '10m') {
   const res = await fetch(`${import.meta.env.BASE_URL}data/countries-${resolution}.json`);
   const topology = await res.json();
   const geojson = feature(topology, topology.objects.countries) as any;
   return geojson.features as any[];
-}
-
-async function loadPhysicalFeatures() {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/physical-features.json`);
-  const data = await res.json();
-  if (!pathGen) return;
-  rivers.value = data.rivers.features.map((f: any, i: number) => ({
-    id: `river-${i}`,
-    d: pathGen!(f) ?? '',
-  }));
-  lakes.value = data.lakes.features.map((f: any, i: number) => ({
-    id: `lake-${i}`,
-    d: pathGen!(f) ?? '',
-  }));
 }
 
 // world-atlas's 10m data has a handful of corrupt features (e.g. the Maldives)
@@ -142,8 +117,6 @@ onMounted(async () => {
         d: pathGen!(f) ?? '',
       };
     });
-
-    loadPhysicalFeatures();
   } catch (err) {
     console.error('Failed to load map data', err);
     loadError.value = true;
@@ -181,7 +154,9 @@ function zoomReset() {
 }
 
 function isVisited(code: string | null) {
-  return code ? visited.isVisited(code) : false;
+  if (!code) return false;
+  if (props.visitedCodes) return props.visitedCodes.has(code);
+  return visited.isVisited(code);
 }
 
 function isDimmedByFilter(country: Country | null) {
@@ -241,11 +216,6 @@ const hoveredShape = computed(() =>
           @focus="hoveredId = shape.topoId"
           @blur="hoveredId = null"
         />
-
-        <g class="physical-layer" :style="{ opacity: physicalOpacity }" aria-hidden="true">
-          <path v-for="l in lakes" :key="l.id" :d="l.d" class="lake-shape" />
-          <path v-for="r in rivers" :key="r.id" :d="r.d" class="river-shape" />
-        </g>
       </g>
     </svg>
 
@@ -344,23 +314,6 @@ const hoveredShape = computed(() =>
   fill: var(--color-land-unavailable);
   cursor: default;
   pointer-events: none;
-}
-
-.physical-layer {
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-
-.lake-shape {
-  fill: var(--color-ocean);
-  stroke: none;
-}
-
-.river-shape {
-  fill: none;
-  stroke: var(--color-ocean);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 
 .map-zoom {

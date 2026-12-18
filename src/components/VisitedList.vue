@@ -3,8 +3,10 @@ import { computed } from 'vue';
 import { countries } from '../data/countries.generated';
 import { useVisitedStore } from '../stores/visited';
 
-defineProps<{
+const props = defineProps<{
   selectedCode: string | null;
+  codes?: string[];
+  readonly?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -14,12 +16,13 @@ const emit = defineEmits<{
 const visited = useVisitedStore();
 const byCode = new Map(countries.map((c) => [c.code, c] as const));
 
-const visitedCountries = computed(() =>
-  visited.entries
-    .map((e) => byCode.get(e.code))
+const visitedCountries = computed(() => {
+  const codes = props.codes ?? visited.entries.map((e) => e.code);
+  return codes
+    .map((code) => byCode.get(code))
     .filter((c): c is NonNullable<typeof c> => !!c)
-    .sort((a, b) => a.name.localeCompare(b.name)),
-);
+    .sort((a, b) => a.name.localeCompare(b.name));
+});
 </script>
 
 <template>
@@ -37,6 +40,7 @@ const visitedCountries = computed(() =>
           <span>{{ c.name }}</span>
         </button>
         <button
+          v-if="!readonly"
           type="button"
           class="visited-list__remove"
           :aria-label="`Remove ${c.name} from visited`"

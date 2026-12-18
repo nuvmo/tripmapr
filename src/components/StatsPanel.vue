@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useVisitedStore } from '../stores/visited';
+import type { VisitedStats } from '../lib/stats';
+
+const props = defineProps<{
+  stats?: VisitedStats;
+}>();
 
 const visited = useVisitedStore();
-const stats = computed(() => visited.stats);
+const stats = computed(() => props.stats ?? visited.stats);
 </script>
 
 <template>
