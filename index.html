@@ -19,6 +19,24 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
+    <script>
+      // GitHub Pages has no server-side rewrites, so a direct hit on a route
+      // like /share/abc123 404s before Vue Router ever runs. 404.html redirects
+      // here with the real path packed into the query string; restore it before
+      // the router (in main.ts) reads window.location.
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
   </head>
   <body>
     <div id="app"></div>
