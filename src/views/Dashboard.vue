@@ -193,7 +193,7 @@ function undoToast() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.9rem 1.5rem;
+  padding: 1.3rem 1.5rem;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   overflow: hidden;
@@ -226,7 +226,7 @@ function undoToast() {
 
 .app-header__flags-row {
   white-space: nowrap;
-  font-size: 1.6rem;
+  font-size: 2rem;
   line-height: 1;
   letter-spacing: 0.4rem;
   opacity: 0.35;
@@ -235,10 +235,10 @@ function undoToast() {
 .app-header h1 {
   position: relative;
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 2.1rem;
   text-align: center;
   background: var(--color-surface);
-  padding: 0.3rem 1.25rem;
+  padding: 0.3rem 1.5rem;
   border-radius: 999px;
 }
 
@@ -389,6 +389,19 @@ function undoToast() {
 }
 
 @media (max-width: 760px) {
+  .app-header {
+    padding: 1rem 5.6rem 1rem 1.5rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.1rem;
+    padding: 0.3rem 0.9rem;
+  }
+
+  .app-header__flags-row {
+    font-size: 1.4rem;
+  }
+
   .dashboard {
     flex-direction: column;
   }
@@ -403,6 +416,17 @@ function undoToast() {
   .map-area {
     flex: 1;
     min-height: 0;
+  }
+}
+
+@media (max-width: 340px) {
+  .app-header {
+    padding: 1rem 5.4rem 1rem 1rem;
+  }
+
+  .app-header h1 {
+    font-size: 0.95rem;
+    padding: 0.3rem 0.7rem;
   }
 }
 
