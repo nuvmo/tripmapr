@@ -14,6 +14,7 @@ const visited = useVisitedStore();
 const theme = useThemeStore();
 
 const byCode = new Map(countries.map((c) => [c.code, c] as const));
+const headerFlags = countries.map((c) => c.flagEmoji).join(' ');
 const selectedCode = ref<string | null>(null);
 const selectedCountry = ref<Country | null>(null);
 const showList = ref(false);
@@ -83,6 +84,9 @@ function undoToast() {
 <template>
   <div class="app">
     <header class="app-header">
+      <div class="app-header__flags" aria-hidden="true">
+        <span class="app-header__flags-row">{{ headerFlags }}</span>
+      </div>
       <h1>Where have <em>you</em> been?</h1>
       <button
         type="button"
@@ -184,21 +188,55 @@ function undoToast() {
 }
 
 .app-header {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
+  justify-content: center;
   padding: 0.9rem 1.5rem;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
   z-index: 10;
 }
 
+.app-header__flags {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 20%,
+    black 80%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 20%,
+    black 80%,
+    transparent 100%
+  );
+}
+
+.app-header__flags-row {
+  white-space: nowrap;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: 0.4rem;
+  opacity: 0.35;
+}
+
 .app-header h1 {
+  position: relative;
   margin: 0;
   font-size: 1.35rem;
-  min-width: 0;
+  text-align: center;
 }
 
 .app-header h1 em {
@@ -226,7 +264,10 @@ function undoToast() {
 }
 
 .theme-toggle {
-  position: relative;
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
   flex-shrink: 0;
   width: 3.6rem;
   height: 2rem;
