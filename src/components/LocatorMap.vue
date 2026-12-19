@@ -26,9 +26,13 @@ const view = computed(() => {
   const targets = all.filter((f) => topoKey(f) === country.topoId);
   if (!targets.length) return null;
 
-  // Centre on the main landmass so e.g. France faces Europe, not French Guiana.
+  // Centre on the main landmass across all the country's shapes, so France faces
+  // Europe (not French Guiana) and Australia isn't centred on Ashmore and Cartier Is.
   const flat = geoPath();
-  const main = largestPolygon(targets[0], (g) => flat.area(g));
+  const area = (g: any) => flat.area(g);
+  const main = targets
+    .map((f) => largestPolygon(f, area))
+    .reduce((best, poly) => (area(poly) > area(best) ? poly : best));
   const [lon, lat] = geoCentroid(main);
 
   const projection = geoOrthographic()

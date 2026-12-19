@@ -1,6 +1,6 @@
 # Tripmapr
 
-*where have you been?*
+*where ya been?*
 
 Search for countries you've travelled to, see them light up on a world map, and get a fun or
 humorous fact about each one. Built from `SPEC.md`.

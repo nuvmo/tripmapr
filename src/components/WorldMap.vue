@@ -6,7 +6,7 @@ import 'd3-transition';
 import { zoom as d3Zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { useVisitedStore } from '../stores/visited';
 import { countries, type Country } from '../data/countries.generated';
-import { largestPolygon, loadCountryFeatures, topoKey } from '../lib/mapData';
+import { loadCountryFeatures, topoKey } from '../lib/mapData';
 
 const props = defineProps<{
   selectedCode: string | null;
@@ -24,9 +24,21 @@ const visited = useVisitedStore();
 const byTopoId = new Map(countries.map((c) => [c.topoId, c] as const));
 
 interface Shape {
+  /** Unique per map feature: see featureKey(). */
+  key: string;
   topoId: string;
   country: Country | null;
   d: string;
+}
+
+/**
+ * Identity of one map feature. topoId alone isn't unique: Ashmore and Cartier Is.
+ * shares Australia's 036, and keying by topoId made lookups return the reef for
+ * Australia (fly-to aimed at the reef, and the 10m upgrade replaced mainland
+ * Australia with the reef's outline). The name tells them apart in both 50m and 10m.
+ */
+function featureKey(f: any): string {
+  return `${topoKey(f)}|${f.properties?.name ?? ''}`;
 }
 
 
@@ -54,9 +66,9 @@ const zoomGroup = ref<SVGGElement | null>(null);
 let zoomBehavior: ZoomBehavior<SVGSVGElement, unknown> | null = null;
 let projection: GeoProjection | null = null;
 let pathGen: GeoPath | null = null;
-let baseFeaturesById: Map<string, any> = new Map();
-// Every feature currently drawn (50m, plus 10m-only extras once loaded), for focusing.
-const featuresByTopoId = new Map<string, any>();
+let baseFeaturesByKey: Map<string, any> = new Map();
+// Every feature currently drawn (50m, plus 10m-only extras once loaded), by featureKey.
+const featuresByKey = new Map<string, any>();
 // Bottom of the pannable area: Antarctica is left out of the fitted view (it's huge
 // in this projection but rarely matters) yet stays reachable by panning down.
 let panBottom = VIEWBOX_HEIGHT;
@@ -91,10 +103,10 @@ async function upgradeToHighDetail() {
   highDetailLoaded.value = true; // set eagerly so we don't fire twice while loading
   try {
     const features = await loadCountryFeatures('10m');
-    const byId = new Map(features.map((f) => [topoKey(f), f]));
+    const byKey = new Map(features.map((f) => [featureKey(f), f]));
     const upgraded = shapes.value.map((shape) => {
-      const f = byId.get(shape.topoId);
-      const oldFeature = baseFeaturesById.get(shape.topoId);
+      const f = byKey.get(shape.key);
+      const oldFeature = baseFeaturesByKey.get(shape.key);
       if (!f || !oldFeature || !isSaneUpgrade(oldFeature, f)) return shape;
       return { ...shape, d: pathGen!(f) ?? shape.d };
     });
@@ -107,8 +119,8 @@ async function upgradeToHighDetail() {
       const [[x0, y0], [x1, y1]] = pathGen.bounds(f);
       if (x1 - x0 > VIEWBOX_WIDTH * 0.5 || y1 - y0 > VIEWBOX_HEIGHT * 0.5) continue; // corrupt geometry guard
       haveCountry.add(country.code);
-      featuresByTopoId.set(topoKey(f), f);
-      upgraded.push({ topoId: topoKey(f), country, d: pathGen(f) ?? '' });
+      featuresByKey.set(featureKey(f), f);
+      upgraded.push({ key: featureKey(f), topoId: topoKey(f), country, d: pathGen(f) ?? '' });
     }
     shapes.value = upgraded;
   } catch (err) {
@@ -130,14 +142,15 @@ onMounted(async () => {
       features: features.filter((f) => topoKey(f) !== ANTARCTICA_ID),
     } as any);
     pathGen = geoPath(projection);
-    baseFeaturesById = new Map(features.map((f) => [topoKey(f), f]));
-    for (const [id, f] of baseFeaturesById) featuresByTopoId.set(id, f);
-    const antarctica = baseFeaturesById.get(ANTARCTICA_ID);
+    baseFeaturesByKey = new Map(features.map((f) => [featureKey(f), f]));
+    for (const [key, f] of baseFeaturesByKey) featuresByKey.set(key, f);
+    const antarctica = features.find((f) => topoKey(f) === ANTARCTICA_ID);
     if (antarctica) panBottom = Math.max(VIEWBOX_HEIGHT, pathGen.bounds(antarctica)[1][1] + 8);
 
     shapes.value = features.map((f) => {
       const topoId = topoKey(f);
       return {
+        key: featureKey(f),
         topoId,
         country: byTopoId.get(topoId) ?? null,
         d: pathGen!(f) ?? '',
@@ -180,6 +193,44 @@ function zoomReset() {
 }
 
 /**
+ * The area to fit when flying to a country: its largest landmass plus any sizeable
+ * polygons close to it. Japan gets Hokkaido and Kyushu as well as Honshu; France
+ * gets the mainland (and Corsica's neighbourhood) but not French Guiana; Australia
+ * isn't pulled towards Ashmore and Cartier Is.
+ */
+function focusBounds(features: any[]): [[number, number], [number, number]] {
+  const path = pathGen!;
+  const polys: any[] = [];
+  for (const f of features) {
+    const g = f.geometry;
+    if (g?.type === 'MultiPolygon') {
+      for (const coordinates of g.coordinates) polys.push({ type: 'Polygon', coordinates });
+    } else if (g) {
+      polys.push(g);
+    }
+  }
+  const main = polys.reduce((best, p) => (path.area(p) > path.area(best) ? p : best));
+  const mainArea = path.area(main);
+  let [[x0, y0], [x1, y1]] = path.bounds(main);
+  const [mx, my] = path.centroid(main);
+  const reach = 1.5 * Math.hypot(x1 - x0, y1 - y0);
+  for (const p of polys) {
+    if (p === main || path.area(p) < mainArea * 0.03) continue;
+    const [px, py] = path.centroid(p);
+    if (Math.hypot(px - mx, py - my) > reach) continue;
+    const [[a0, b0], [a1, b1]] = path.bounds(p);
+    x0 = Math.min(x0, a0);
+    y0 = Math.min(y0, b0);
+    x1 = Math.max(x1, a1);
+    y1 = Math.max(y1, b1);
+  }
+  return [
+    [x0, y0],
+    [x1, y1],
+  ];
+}
+
+/**
  * Bring a country into view, in the part of the map not covered by overlays
  * (the side panel on desktop; bottom sheets on phones).
  * - `zoom: true` (search / list picks): fly to the country and zoom to fit it.
@@ -188,9 +239,11 @@ function zoomReset() {
  */
 function focusCountry(code: string, obstructions: DOMRect[] = [], zoom = true) {
   if (!svgEl.value || !zoomBehavior || !pathGen) return;
-  const shape = shapes.value.find((s) => s.country?.code === code);
-  const feature = shape && featuresByTopoId.get(shape.topoId);
-  if (!feature) return;
+  const features = shapes.value
+    .filter((s) => s.country?.code === code)
+    .map((s) => featuresByKey.get(s.key))
+    .filter(Boolean);
+  if (!features.length) return;
 
   // Visible part of the map on screen, after subtracting overlays.
   const svgRect = svgEl.value.getBoundingClientRect();
@@ -218,9 +271,7 @@ function focusCountry(code: string, obstructions: DOMRect[] = [], zoom = true) {
   const visW = Math.max(vx1 - vx0, 1);
   const visH = Math.max(vy1 - vy0, 1);
 
-  // Fit the country's main landmass (not, say, France's overseas departments).
-  const target = largestPolygon(feature, (g) => pathGen!.area(g));
-  const [[x0, y0], [x1, y1]] = pathGen.bounds(target);
+  const [[x0, y0], [x1, y1]] = focusBounds(features);
   const cx = (x0 + x1) / 2;
   const cy = (y0 + y1) / 2;
 

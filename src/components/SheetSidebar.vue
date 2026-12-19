@@ -67,7 +67,11 @@ function onFocusIn(ev: FocusEvent) {
   flex-shrink: 0;
   overflow-y: auto;
   background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  /* A card matching the map: same 1rem margin (the map area's own left padding
+     supplies the gap between them) and the same 12px corners. */
+  margin: 1rem 0 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
 }
 
 .sheet__content {
@@ -96,8 +100,8 @@ function onFocusIn(ev: FocusEvent) {
     z-index: 12;
     width: auto;
     height: var(--drawer-peek);
+    margin: 0;
     overflow: hidden;
-    border-right: none;
     border: 1px solid var(--color-border);
     border-bottom: none;
     border-radius: 18px 18px 0 0;

@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { useThemeStore } from '../stores/theme';
+import ThemeToggle from './ThemeToggle.vue';
 import { useAuthStore } from '../stores/auth';
 
-const theme = useThemeStore();
 const authStore = useAuthStore();
 authStore.listen();
 </script>
 
 <template>
-  <header class="app-header">
+  <header class="app-header always-dark">
     <router-link to="/" class="app-header__title-link" aria-label="Tripmapr home">
       <h1 class="app-header__brand">
         <span class="app-header__name">Trip<span class="app-header__name-accent">mapr</span></span>
-        <span class="app-header__tagline">where have <em>you</em> been?</span>
+        <span class="app-header__tagline">where <em>ya</em> been?</span>
       </h1>
     </router-link>
 
@@ -42,25 +41,7 @@ authStore.listen();
       <span class="auth-button__label">Sign out</span>
     </button>
 
-    <button
-      type="button"
-      class="theme-toggle"
-      :class="{ 'theme-toggle--dark': theme.theme === 'dark' }"
-      role="switch"
-      :aria-checked="theme.theme === 'dark'"
-      :aria-label="theme.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-      @click="theme.toggle()"
-    >
-      <span class="theme-toggle__track-icon theme-toggle__track-icon--sun" aria-hidden="true">
-        <FontAwesomeIcon icon="sun" />
-      </span>
-      <span class="theme-toggle__track-icon theme-toggle__track-icon--moon" aria-hidden="true">
-        <FontAwesomeIcon icon="moon" />
-      </span>
-      <span class="theme-toggle__thumb" aria-hidden="true">
-        <FontAwesomeIcon :icon="theme.theme === 'dark' ? 'moon' : 'sun'" />
-      </span>
-    </button>
+    <ThemeToggle class="app-header__theme" />
   </header>
 </template>
 
@@ -89,7 +70,8 @@ authStore.listen();
   padding: 0 1rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* The tagline lines up with the right edge of the name; the pair stays centred. */
+  align-items: flex-end;
   line-height: 1;
 }
 
@@ -116,6 +98,8 @@ authStore.listen();
   font-style: italic;
   font-weight: 700;
   color: var(--color-accent-strong);
+  /* The italic leans into the following space; give it a little back. */
+  margin-right: 0.12em;
 }
 
 .auth-button {
@@ -152,65 +136,11 @@ authStore.listen();
   border-radius: 50%;
 }
 
-.theme-toggle {
+.app-header__theme {
   position: absolute;
   right: 1.5rem;
   top: 50%;
   transform: translateY(-50%);
-  flex-shrink: 0;
-  width: 3.6rem;
-  height: 2rem;
-  padding: 0.2rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 150ms ease;
-}
-
-.theme-toggle:hover {
-  background: var(--color-bg);
-}
-
-.theme-toggle__track-icon {
-  position: absolute;
-  top: 0.2rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-}
-
-.theme-toggle__track-icon--sun {
-  left: 0.2rem;
-}
-
-.theme-toggle__track-icon--moon {
-  right: 0.2rem;
-}
-
-.theme-toggle__thumb {
-  position: absolute;
-  top: 0.2rem;
-  left: 0.2rem;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--color-bg);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  color: var(--color-accent-strong);
-  transition: transform 200ms ease;
-}
-
-.theme-toggle--dark .theme-toggle__thumb {
-  transform: translateX(1.6rem);
 }
 
 @media (max-width: 760px) {
@@ -247,7 +177,7 @@ authStore.listen();
     display: none;
   }
 
-  .theme-toggle {
+  .app-header__theme {
     right: 1rem;
   }
 }

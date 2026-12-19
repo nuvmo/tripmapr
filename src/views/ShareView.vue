@@ -9,6 +9,7 @@ import StatsPanel from '../components/StatsPanel.vue';
 import VisitedList from '../components/VisitedList.vue';
 import CountryPanel, { type PanelTab } from '../components/CountryPanel.vue';
 import SheetSidebar from '../components/SheetSidebar.vue';
+import ThemeToggle from '../components/ThemeToggle.vue';
 
 const props = defineProps<{ uid: string; listId?: string }>();
 
@@ -84,7 +85,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="share">
-    <header class="share__header">
+    <header class="share__header always-dark">
       <div class="share__title">
         <template v-if="listName">
           <h1>{{ listName }}</h1>
@@ -98,7 +99,13 @@ onBeforeUnmount(() => {
           visited countries
         </h1>
       </div>
-      <router-link to="/" class="share__cta">Track your own trips</router-link>
+      <div class="share__actions">
+        <router-link to="/" class="share__cta">
+          <span class="share__cta-long">Track your own trips</span>
+          <span class="share__cta-short">Try Tripmapr</span>
+        </router-link>
+        <ThemeToggle />
+      </div>
     </header>
 
     <p v-if="loading" class="share__status">Loading…</p>
@@ -173,6 +180,17 @@ onBeforeUnmount(() => {
   color: var(--color-text-muted);
 }
 
+.share__cta-short {
+  display: none;
+}
+
+.share__actions {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .share__cta {
   flex-shrink: 0;
   font-size: 0.85rem;
@@ -214,6 +232,18 @@ onBeforeUnmount(() => {
 
   .share__header h1 {
     font-size: 1.05rem;
+  }
+
+  .share__actions {
+    gap: 0.75rem;
+  }
+
+  .share__cta-long {
+    display: none;
+  }
+
+  .share__cta-short {
+    display: inline;
   }
 
   .share__body {

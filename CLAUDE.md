@@ -5,13 +5,13 @@ we work together. Keep this file current when you change something it describes.
 
 ## What this is
 
-**Tripmapr** ("where have you been?") — a travel tracker. Search for or click countries you've visited, see
+**Tripmapr** ("where ya been?") — a travel tracker. Search for or click countries you've visited, see
 them fill in on a world map, get stats and fun facts per country. Vue 3 + Vite SPA, deployed
 to GitHub Pages; optional Google sign-in with Firestore sync, multiple lists and public
 read-only share links. `SPEC.md` is the original product spec.
 
-**Naming:** the product is **Tripmapr**, with the tagline "where have you been?" (lowercase,
-"you" emphasised). The repo is `nuvmo/tripmapr` (renamed from `where-have-you-been`), and the site is served
+**Naming:** the product is **Tripmapr**, with the tagline "where ya been?" (lowercase,
+"ya" emphasised). The repo is `nuvmo/tripmapr` (renamed from `where-have-you-been`), and the site is served
 at https://nuvmo.github.io/tripmapr/. The old name lives on in identifiers that must **not** be
 renamed:
 - the Firebase project `where-have-you-been-cfbf3`. A project ID can't change. Auth only cares
@@ -61,6 +61,7 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
 - `src/components/`
   - `AppHeader.vue`: mesh-gradient header with sign-in and theme toggle (dashboard and detail page;
     ShareView has its own header with the same gradient)
+  - `ThemeToggle.vue`: the light/dark switch, used in `AppHeader` and the share page header
   - `SheetSidebar.vue`: the left sidebar on desktop; on phones (≤760px) a bottom sheet with a
     collapsed "peek" of height `--drawer-peek`
   - `WorldMap.vue`: the SVG map. Exposes `focusCountry(code, obstructionRects, zoom)`
@@ -95,8 +96,14 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
     them in sync. Kosovo's topoId is `name:Kosovo`.
   - Shapes with no country (N. Cyprus, Somaliland, etc.) are deliberately non-interactive
     (SPEC §10).
-- **Duplicate IDs.** Ashmore and Cartier Is. shares Australia's ID `036`. The generator dedupes by
-  alpha-2 code.
+- **Duplicate IDs.** Ashmore and Cartier Is. shares Australia's ID `036`, in both the 50m and
+  10m data. The generator dedupes by alpha-2 code. In `WorldMap.vue`, every per-feature lookup
+  must use `featureKey()` (topoId + name), never topoId alone. Keying by topoId once made
+  fly-to aim at the reef and made the 10m upgrade replace mainland Australia with the reef's
+  outline.
+- **Fly-to framing.** `focusBounds()` fits the country's largest polygon plus any polygons at
+  least 3% of its size and within 1.5× its diagonal. That gives Japan's main islands, France
+  without French Guiana, and the USA with Alaska.
 - **Resolution switching.** The map loads 50m first and swaps to 10m past 2.5× zoom.
   - Some 10m features are corrupt (e.g. the Maldives spans the globe). `isSaneUpgrade` rejects
     them.
@@ -157,7 +164,10 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
 - **Undo.** Destructive actions (remove a country) show an Undo toast. Keep that consistent.
 - **Touch targets** are at least 32px, and bigger under `@media (pointer: coarse)`.
 - **Visited signalling.** Visited countries get a fill and a darker stroke, not colour alone.
-- **Header.** No flags in the header. It uses the mesh gradient (`--header-mesh`).
+- **Header.** No flags in the header. It uses the mesh gradient (`--header-mesh`). It's
+  **always dark**, whatever theme is selected: it has the `.always-dark` class (AppHeader and
+  ShareView's header), which reuses the dark theme's values from the `[data-theme='dark']` block
+  in `style.css`. Everything else follows the user's theme.
 - **Dark is the default theme**, regardless of the OS setting. A theme picked with the toggle
   (`wyb:theme` in `localStorage`) wins. The default is set in two places that must agree: the
   pre-paint script in `index.html` and `loadInitialTheme()` in `src/stores/theme.ts`.

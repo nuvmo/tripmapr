@@ -39,7 +39,11 @@
   --color-toast-undo: #8ad5bf;
 }
 
-[data-theme='dark'] {
+/* .always-dark: an element that uses the dark palette whatever theme the user picked (the
+   header). The custom properties cascade to its children; `color` must be re-resolved
+   because it's otherwise inherited as an already-computed light-theme value. */
+[data-theme='dark'],
+.always-dark {
   color-scheme: dark;
 
   --color-bg: #11141b;
@@ -67,6 +71,10 @@
   --color-accent-contrast: #0b2420;
 
   --color-warning: #e2874f;
+}
+
+.always-dark {
+  color: var(--color-text);
 }
 
 * {
