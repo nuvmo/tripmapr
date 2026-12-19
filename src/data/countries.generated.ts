@@ -29,6 +29,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "AX",
+    "topoId": "248",
+    "name": "Aland",
+    "officialName": "Åland",
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇦🇽",
+    "capital": "Mariehamn",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
     "code": "AL",
     "topoId": "008",
     "name": "Albania",
@@ -55,6 +68,32 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "AS",
+    "topoId": "016",
+    "name": "American Samoa",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇦🇸",
+    "capital": "Pago Pago",
+    "population": 55465,
+    "areaKm2": 199,
+    "note": null
+  },
+  {
+    "code": "AD",
+    "topoId": "020",
+    "name": "Andorra",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇦🇩",
+    "capital": "Andorra la Vella",
+    "population": 77006,
+    "areaKm2": 468,
+    "note": null
+  },
+  {
     "code": "AO",
     "topoId": "024",
     "name": "Angola",
@@ -68,6 +107,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "AI",
+    "topoId": "660",
+    "name": "Anguilla",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇦🇮",
+    "capital": "The Valley",
+    "population": 15094,
+    "areaKm2": 96,
+    "note": null
+  },
+  {
     "code": "AQ",
     "topoId": "010",
     "name": "Antarctica",
@@ -78,6 +130,19 @@ export const countries: Country[] = [
     "capital": "",
     "population": 1106,
     "areaKm2": 13120000,
+    "note": null
+  },
+  {
+    "code": "AG",
+    "topoId": "028",
+    "name": "Antigua and Barbuda",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇦🇬",
+    "capital": "Saint John's",
+    "population": 96286,
+    "areaKm2": 442,
     "note": null
   },
   {
@@ -104,6 +169,19 @@ export const countries: Country[] = [
     "capital": "Yerevan",
     "population": 2951776,
     "areaKm2": 29800,
+    "note": null
+  },
+  {
+    "code": "AW",
+    "topoId": "533",
+    "name": "Aruba",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇦🇼",
+    "capital": "Oranjestad",
+    "population": 105845,
+    "areaKm2": 193,
     "note": null
   },
   {
@@ -159,6 +237,21 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "BH",
+    "topoId": "048",
+    "name": "Bahrain",
+    "officialName": "‏البحرين",
+    "aliases": [
+      "Bahrein"
+    ],
+    "continent": "AS",
+    "flagEmoji": "🇧🇭",
+    "capital": "Manama",
+    "population": 1569439,
+    "areaKm2": 694,
+    "note": null
+  },
+  {
     "code": "BD",
     "topoId": "050",
     "name": "Bangladesh",
@@ -171,6 +264,19 @@ export const countries: Country[] = [
     "capital": "Dhaka",
     "population": 161356039,
     "areaKm2": 143998,
+    "note": null
+  },
+  {
+    "code": "BB",
+    "topoId": "052",
+    "name": "Barbados",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇧🇧",
+    "capital": "Bridgetown",
+    "population": 286641,
+    "areaKm2": 430,
     "note": null
   },
   {
@@ -230,6 +336,19 @@ export const countries: Country[] = [
     "capital": "Porto-Novo",
     "population": 11485048,
     "areaKm2": 112622,
+    "note": null
+  },
+  {
+    "code": "BM",
+    "topoId": "060",
+    "name": "Bermuda",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇧🇲",
+    "capital": "Hamilton",
+    "population": 63973,
+    "areaKm2": 53,
     "note": null
   },
   {
@@ -300,6 +419,32 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "IO",
+    "topoId": "086",
+    "name": "British Indian Ocean Territory",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AS",
+    "flagEmoji": "🇮🇴",
+    "capital": "Diego Garcia",
+    "population": 0,
+    "areaKm2": 78,
+    "note": null
+  },
+  {
+    "code": "VG",
+    "topoId": "092",
+    "name": "British Virgin Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇻🇬",
+    "capital": "Road Town",
+    "population": null,
+    "areaKm2": 151,
+    "note": null
+  },
+  {
     "code": "BN",
     "topoId": "096",
     "name": "Brunei",
@@ -354,6 +499,21 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "CV",
+    "topoId": "132",
+    "name": "Cabo Verde",
+    "officialName": null,
+    "aliases": [
+      "Cape Verde"
+    ],
+    "continent": "AF",
+    "flagEmoji": "🇨🇻",
+    "capital": "Praia",
+    "population": 555987,
+    "areaKm2": 4033,
+    "note": null
+  },
+  {
     "code": "KH",
     "topoId": "116",
     "name": "Cambodia",
@@ -392,6 +552,19 @@ export const countries: Country[] = [
     "capital": "Ottawa",
     "population": 37057765,
     "areaKm2": 9970610,
+    "note": null
+  },
+  {
+    "code": "KY",
+    "topoId": "136",
+    "name": "Cayman Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇰🇾",
+    "capital": "George Town",
+    "population": 64174,
+    "areaKm2": 264,
     "note": null
   },
   {
@@ -462,6 +635,32 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "KM",
+    "topoId": "174",
+    "name": "Comoros",
+    "officialName": "Komori",
+    "aliases": [],
+    "continent": "AF",
+    "flagEmoji": "🇰🇲",
+    "capital": "Moroni",
+    "population": 832322,
+    "areaKm2": 1862,
+    "note": null
+  },
+  {
+    "code": "CK",
+    "topoId": "184",
+    "name": "Cook Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇨🇰",
+    "capital": "Avarua",
+    "population": 17379,
+    "areaKm2": 236,
+    "note": null
+  },
+  {
     "code": "CR",
     "topoId": "188",
     "name": "Costa Rica",
@@ -498,6 +697,19 @@ export const countries: Country[] = [
     "capital": "Havana",
     "population": 11338138,
     "areaKm2": 110861,
+    "note": null
+  },
+  {
+    "code": "CW",
+    "topoId": "531",
+    "name": "Curacao",
+    "officialName": "Curaçao",
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇨🇼",
+    "capital": "Willemstad",
+    "population": null,
+    "areaKm2": null,
     "note": null
   },
   {
@@ -571,6 +783,19 @@ export const countries: Country[] = [
     "capital": "Djibouti",
     "population": 958920,
     "areaKm2": 23200,
+    "note": null
+  },
+  {
+    "code": "DM",
+    "topoId": "212",
+    "name": "Dominica",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇩🇲",
+    "capital": "Roseau",
+    "population": 71625,
+    "areaKm2": 751,
     "note": null
   },
   {
@@ -721,6 +946,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "FO",
+    "topoId": "234",
+    "name": "Faroe Islands",
+    "officialName": "Føroyar",
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇫🇴",
+    "capital": "Tórshavn",
+    "population": 48497,
+    "areaKm2": 1399,
+    "note": null
+  },
+  {
     "code": "FJ",
     "topoId": "242",
     "name": "Fiji",
@@ -757,6 +995,19 @@ export const countries: Country[] = [
     "capital": "Paris",
     "population": 66977107,
     "areaKm2": 551500,
+    "note": null
+  },
+  {
+    "code": "PF",
+    "topoId": "258",
+    "name": "French Polynesia",
+    "officialName": "Polynésie française",
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇵🇫",
+    "capital": "Papeetē",
+    "population": 277679,
+    "areaKm2": 4000,
     "note": null
   },
   {
@@ -840,6 +1091,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "GI",
+    "topoId": "292",
+    "name": "Gibraltar",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇬🇮",
+    "capital": "Gibraltar",
+    "population": 33718,
+    "areaKm2": 6,
+    "note": null
+  },
+  {
     "code": "GR",
     "topoId": "300",
     "name": "Greece",
@@ -866,6 +1130,32 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "GD",
+    "topoId": "308",
+    "name": "Grenada",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇬🇩",
+    "capital": "St. George's",
+    "population": 111454,
+    "areaKm2": 344,
+    "note": null
+  },
+  {
+    "code": "GU",
+    "topoId": "316",
+    "name": "Guam",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇬🇺",
+    "capital": "Hagåtña",
+    "population": 165768,
+    "areaKm2": 549,
+    "note": null
+  },
+  {
     "code": "GT",
     "topoId": "320",
     "name": "Guatemala",
@@ -876,6 +1166,19 @@ export const countries: Country[] = [
     "capital": "Guatemala City",
     "population": 17247807,
     "areaKm2": 108889,
+    "note": null
+  },
+  {
+    "code": "GG",
+    "topoId": "831",
+    "name": "Guernsey",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇬🇬",
+    "capital": "St. Peter Port",
+    "population": null,
+    "areaKm2": null,
     "note": null
   },
   {
@@ -933,6 +1236,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "HM",
+    "topoId": "334",
+    "name": "Heard Island and McDonald Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AN",
+    "flagEmoji": "🇭🇲",
+    "capital": "",
+    "population": 0,
+    "areaKm2": 359,
+    "note": null
+  },
+  {
     "code": "HN",
     "topoId": "340",
     "name": "Honduras",
@@ -943,6 +1259,19 @@ export const countries: Country[] = [
     "capital": "Tegucigalpa",
     "population": 9587522,
     "areaKm2": 112088,
+    "note": null
+  },
+  {
+    "code": "HK",
+    "topoId": "344",
+    "name": "Hong Kong",
+    "officialName": "香港",
+    "aliases": [],
+    "continent": "AS",
+    "flagEmoji": "🇭🇰",
+    "capital": "City of Victoria",
+    "population": 7451000,
+    "areaKm2": 1075,
     "note": null
   },
   {
@@ -1041,6 +1370,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "IM",
+    "topoId": "833",
+    "name": "Isle of Man",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇮🇲",
+    "capital": "Douglas",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
     "code": "IL",
     "topoId": "376",
     "name": "Israel",
@@ -1108,6 +1450,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "JE",
+    "topoId": "832",
+    "name": "Jersey",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇯🇪",
+    "capital": "Saint Helier",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
     "code": "JO",
     "topoId": "400",
     "name": "Jordan",
@@ -1147,8 +1502,23 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "KI",
+    "topoId": "296",
+    "name": "Kiribati",
+    "officialName": null,
+    "aliases": [
+      "Gilbert Islands"
+    ],
+    "continent": "OC",
+    "flagEmoji": "🇰🇮",
+    "capital": "South Tarawa",
+    "population": 115847,
+    "areaKm2": 726,
+    "note": null
+  },
+  {
     "code": "XK",
-    "topoId": "undefined",
+    "topoId": "name:Kosovo",
     "name": "Kosovo",
     "officialName": "Republika e Kosovës",
     "aliases": [],
@@ -1271,6 +1641,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "LI",
+    "topoId": "438",
+    "name": "Liechtenstein",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇱🇮",
+    "capital": "Vaduz",
+    "population": 37910,
+    "areaKm2": 160,
+    "note": null
+  },
+  {
     "code": "LT",
     "topoId": "440",
     "name": "Lithuania",
@@ -1294,6 +1677,21 @@ export const countries: Country[] = [
     "capital": "Luxembourg",
     "population": 607950,
     "areaKm2": 2586,
+    "note": null
+  },
+  {
+    "code": "MO",
+    "topoId": "446",
+    "name": "Macao",
+    "officialName": "澳門",
+    "aliases": [
+      "Macau"
+    ],
+    "continent": "AS",
+    "flagEmoji": "🇲🇴",
+    "capital": "",
+    "population": 631636,
+    "areaKm2": 18,
     "note": null
   },
   {
@@ -1338,6 +1736,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "MV",
+    "topoId": "462",
+    "name": "Maldives",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AS",
+    "flagEmoji": "🇲🇻",
+    "capital": "Malé",
+    "population": 515696,
+    "areaKm2": 298,
+    "note": null
+  },
+  {
     "code": "ML",
     "topoId": "466",
     "name": "Mali",
@@ -1350,6 +1761,32 @@ export const countries: Country[] = [
     "capital": "Bamako",
     "population": 19077690,
     "areaKm2": 1240192,
+    "note": null
+  },
+  {
+    "code": "MT",
+    "topoId": "470",
+    "name": "Malta",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇲🇹",
+    "capital": "Valletta",
+    "population": 484630,
+    "areaKm2": 316,
+    "note": null
+  },
+  {
+    "code": "MH",
+    "topoId": "584",
+    "name": "Marshall Islands",
+    "officialName": "M̧ajeļ",
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇲🇭",
+    "capital": "Majuro",
+    "population": 58413,
+    "areaKm2": 181,
     "note": null
   },
   {
@@ -1366,6 +1803,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "MU",
+    "topoId": "480",
+    "name": "Mauritius",
+    "officialName": "Maurice",
+    "aliases": [],
+    "continent": "AF",
+    "flagEmoji": "🇲🇺",
+    "capital": "Port Louis",
+    "population": 1265303,
+    "areaKm2": 2040,
+    "note": null
+  },
+  {
     "code": "MX",
     "topoId": "484",
     "name": "Mexico",
@@ -1376,6 +1826,19 @@ export const countries: Country[] = [
     "capital": "Mexico City",
     "population": 126190788,
     "areaKm2": 1958201,
+    "note": null
+  },
+  {
+    "code": "FM",
+    "topoId": "583",
+    "name": "Micronesia",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇫🇲",
+    "capital": "Palikir",
+    "population": 112640,
+    "areaKm2": null,
     "note": null
   },
   {
@@ -1391,6 +1854,19 @@ export const countries: Country[] = [
     "capital": "Chișinău",
     "population": 2706049,
     "areaKm2": 33851,
+    "note": null
+  },
+  {
+    "code": "MC",
+    "topoId": "492",
+    "name": "Monaco",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇲🇨",
+    "capital": "Monaco",
+    "population": 38682,
+    "areaKm2": 1.5,
     "note": null
   },
   {
@@ -1417,6 +1893,19 @@ export const countries: Country[] = [
     "capital": "Podgorica",
     "population": 631219,
     "areaKm2": null,
+    "note": null
+  },
+  {
+    "code": "MS",
+    "topoId": "500",
+    "name": "Montserrat",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇲🇸",
+    "capital": "Plymouth",
+    "population": 5900,
+    "areaKm2": 102,
     "note": null
   },
   {
@@ -1474,6 +1963,19 @@ export const countries: Country[] = [
     "capital": "Windhoek",
     "population": 2448255,
     "areaKm2": 824292,
+    "note": null
+  },
+  {
+    "code": "NR",
+    "topoId": "520",
+    "name": "Nauru",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇳🇷",
+    "capital": "Yaren",
+    "population": 12704,
+    "areaKm2": 21,
     "note": null
   },
   {
@@ -1570,6 +2072,32 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "NU",
+    "topoId": "570",
+    "name": "Niue",
+    "officialName": "Niuē",
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇳🇺",
+    "capital": "Alofi",
+    "population": 1624,
+    "areaKm2": 260,
+    "note": null
+  },
+  {
+    "code": "NF",
+    "topoId": "574",
+    "name": "Norfolk Island",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇳🇫",
+    "capital": "Kingston",
+    "population": 2169,
+    "areaKm2": 36,
+    "note": null
+  },
+  {
     "code": "KP",
     "topoId": "408",
     "name": "North Korea",
@@ -1598,6 +2126,19 @@ export const countries: Country[] = [
     "capital": "Skopje",
     "population": 2084367,
     "areaKm2": 25713,
+    "note": null
+  },
+  {
+    "code": "MP",
+    "topoId": "580",
+    "name": "Northern Mariana Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇲🇵",
+    "capital": "Saipan",
+    "population": 56882,
+    "areaKm2": 464,
     "note": null
   },
   {
@@ -1637,6 +2178,19 @@ export const countries: Country[] = [
     "capital": "Islamabad",
     "population": 212215030,
     "areaKm2": 796095,
+    "note": null
+  },
+  {
+    "code": "PW",
+    "topoId": "585",
+    "name": "Palau",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇵🇼",
+    "capital": "Ngerulmud",
+    "population": 17907,
+    "areaKm2": 459,
     "note": null
   },
   {
@@ -1715,6 +2269,19 @@ export const countries: Country[] = [
     "capital": "Manila",
     "population": 106651922,
     "areaKm2": 300000,
+    "note": null
+  },
+  {
+    "code": "PN",
+    "topoId": "612",
+    "name": "Pitcairn Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇵🇳",
+    "capital": "Adamstown",
+    "population": null,
+    "areaKm2": null,
     "note": null
   },
   {
@@ -1829,6 +2396,136 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "BL",
+    "topoId": "652",
+    "name": "Saint Barthelemy",
+    "officialName": "Saint-Barthélemy",
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇧🇱",
+    "capital": "Gustavia",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
+    "code": "SH",
+    "topoId": "654",
+    "name": "Saint Helena",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AF",
+    "flagEmoji": "🇸🇭",
+    "capital": "Jamestown",
+    "population": 6600,
+    "areaKm2": 314,
+    "note": null
+  },
+  {
+    "code": "KN",
+    "topoId": "659",
+    "name": "Saint Kitts and Nevis",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇰🇳",
+    "capital": "Basseterre",
+    "population": 52441,
+    "areaKm2": 261,
+    "note": null
+  },
+  {
+    "code": "LC",
+    "topoId": "662",
+    "name": "Saint Lucia",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇱🇨",
+    "capital": "Castries",
+    "population": 181889,
+    "areaKm2": 622,
+    "note": null
+  },
+  {
+    "code": "MF",
+    "topoId": "663",
+    "name": "Saint Martin",
+    "officialName": "Saint-Martin",
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇲🇫",
+    "capital": "Marigot",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
+    "code": "PM",
+    "topoId": "666",
+    "name": "Saint Pierre and Miquelon",
+    "officialName": "Saint-Pierre-et-Miquelon",
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇵🇲",
+    "capital": "Saint-Pierre",
+    "population": 5888,
+    "areaKm2": 242,
+    "note": null
+  },
+  {
+    "code": "VC",
+    "topoId": "670",
+    "name": "Saint Vincent and the Grenadines",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇻🇨",
+    "capital": "Kingstown",
+    "population": 110210,
+    "areaKm2": 388,
+    "note": null
+  },
+  {
+    "code": "WS",
+    "topoId": "882",
+    "name": "Samoa",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇼🇸",
+    "capital": "Apia",
+    "population": 196130,
+    "areaKm2": 2831,
+    "note": null
+  },
+  {
+    "code": "SM",
+    "topoId": "674",
+    "name": "San Marino",
+    "officialName": null,
+    "aliases": [],
+    "continent": "EU",
+    "flagEmoji": "🇸🇲",
+    "capital": "City of San Marino",
+    "population": 33785,
+    "areaKm2": 61,
+    "note": null
+  },
+  {
+    "code": "ST",
+    "topoId": "678",
+    "name": "Sao Tome and Principe",
+    "officialName": "São Tomé e Príncipe",
+    "aliases": [],
+    "continent": "AF",
+    "flagEmoji": "🇸🇹",
+    "capital": "São Tomé",
+    "population": 211028,
+    "areaKm2": 964,
+    "note": null
+  },
+  {
     "code": "SA",
     "topoId": "682",
     "name": "Saudi Arabia",
@@ -1868,6 +2565,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "SC",
+    "topoId": "690",
+    "name": "Seychelles",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AF",
+    "flagEmoji": "🇸🇨",
+    "capital": "Victoria",
+    "population": 96762,
+    "areaKm2": 455,
+    "note": null
+  },
+  {
     "code": "SL",
     "topoId": "694",
     "name": "Sierra Leone",
@@ -1878,6 +2588,32 @@ export const countries: Country[] = [
     "capital": "Freetown",
     "population": 7650154,
     "areaKm2": 71740,
+    "note": null
+  },
+  {
+    "code": "SG",
+    "topoId": "702",
+    "name": "Singapore",
+    "officialName": null,
+    "aliases": [],
+    "continent": "AS",
+    "flagEmoji": "🇸🇬",
+    "capital": "Singapore",
+    "population": 5638676,
+    "areaKm2": 618,
+    "note": null
+  },
+  {
+    "code": "SX",
+    "topoId": "534",
+    "name": "Sint Maarten",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇸🇽",
+    "capital": "Philipsburg",
+    "population": null,
+    "areaKm2": null,
     "note": null
   },
   {
@@ -1943,6 +2679,19 @@ export const countries: Country[] = [
     "capital": "Pretoria",
     "population": 57779622,
     "areaKm2": 1221037,
+    "note": null
+  },
+  {
+    "code": "GS",
+    "topoId": "239",
+    "name": "South Georgia and the South Sandwich Islands",
+    "officialName": "South Georgia",
+    "aliases": [],
+    "continent": "AN",
+    "flagEmoji": "🇬🇸",
+    "capital": "King Edward Point",
+    "population": 30,
+    "areaKm2": 3903,
     "note": null
   },
   {
@@ -2140,6 +2889,19 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "TO",
+    "topoId": "776",
+    "name": "Tonga",
+    "officialName": null,
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇹🇴",
+    "capital": "Nuku'alofa",
+    "population": 103197,
+    "areaKm2": 650,
+    "note": null
+  },
+  {
     "code": "TT",
     "topoId": "780",
     "name": "Trinidad and Tobago",
@@ -2194,6 +2956,60 @@ export const countries: Country[] = [
     "capital": "Ashgabat",
     "population": 5850908,
     "areaKm2": 488100,
+    "note": null
+  },
+  {
+    "code": "TC",
+    "topoId": "796",
+    "name": "Turks and Caicos Islands",
+    "officialName": null,
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇹🇨",
+    "capital": "Cockburn Town",
+    "population": 37665,
+    "areaKm2": 430,
+    "note": null
+  },
+  {
+    "code": "TV",
+    "topoId": "798",
+    "name": "Tuvalu",
+    "officialName": null,
+    "aliases": [
+      "Ellice Islands"
+    ],
+    "continent": "OC",
+    "flagEmoji": "🇹🇻",
+    "capital": "Funafuti",
+    "population": 11508,
+    "areaKm2": 26,
+    "note": null
+  },
+  {
+    "code": "UM",
+    "topoId": "581",
+    "name": "U.S. Minor Outlying Islands",
+    "officialName": "United States Minor Outlying Islands",
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇺🇲",
+    "capital": "",
+    "population": null,
+    "areaKm2": null,
+    "note": null
+  },
+  {
+    "code": "VI",
+    "topoId": "850",
+    "name": "U.S. Virgin Islands",
+    "officialName": "United States Virgin Islands",
+    "aliases": [],
+    "continent": "NA",
+    "flagEmoji": "🇻🇮",
+    "capital": "Charlotte Amalie",
+    "population": null,
+    "areaKm2": 347,
     "note": null
   },
   {
@@ -2315,6 +3131,22 @@ export const countries: Country[] = [
     "note": null
   },
   {
+    "code": "VA",
+    "topoId": "336",
+    "name": "Vatican City",
+    "officialName": "Vaticano",
+    "aliases": [
+      "Holy See",
+      "Vatican"
+    ],
+    "continent": "EU",
+    "flagEmoji": "🇻🇦",
+    "capital": "Vatican City",
+    "population": 825,
+    "areaKm2": 0.4,
+    "note": null
+  },
+  {
     "code": "VE",
     "topoId": "862",
     "name": "Venezuela",
@@ -2340,6 +3172,19 @@ export const countries: Country[] = [
     "capital": "Hanoi",
     "population": 95540395,
     "areaKm2": 331689,
+    "note": null
+  },
+  {
+    "code": "WF",
+    "topoId": "876",
+    "name": "Wallis and Futuna",
+    "officialName": "Wallis et Futuna",
+    "aliases": [],
+    "continent": "OC",
+    "flagEmoji": "🇼🇫",
+    "capital": "Mata-Utu",
+    "population": 15289,
+    "areaKm2": 200,
     "note": null
   },
   {

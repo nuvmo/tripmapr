@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { geoNaturalEarth1, geoPath, type GeoPath, type GeoProjection } from 'd3-geo';
-import { feature } from 'topojson-client';
 import { select } from 'd3-selection';
 import 'd3-transition';
-import { zoom as d3Zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
+import { zoom as d3Zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from 'd3-zoom';
 import { useVisitedStore } from '../stores/visited';
 import { countries, type Country } from '../data/countries.generated';
+import { largestPolygon, loadCountryFeatures, topoKey } from '../lib/mapData';
 
 const props = defineProps<{
   selectedCode: string | null;
@@ -29,6 +29,8 @@ interface Shape {
   d: string;
 }
 
+
+
 const shapes = ref<Shape[]>([]);
 const hoveredId = ref<string | null>(null);
 const loadError = ref(false);
@@ -38,7 +40,12 @@ const highDetailLoaded = ref(false);
 const VIEWBOX_WIDTH = 960;
 const VIEWBOX_HEIGHT = 500;
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 8;
+// Deep enough that microstates and small islands (Malta, Andorra, Monaco, San Marino,
+// most Caribbean/Pacific islands) are comfortably clickable; at the old 8x limit most
+// were under 3px across. Only Vatican City stays tiny, and it's reachable via search.
+const MAX_ZOOM = 256;
+// Each +/- button press doubles/halves the zoom, so the full range is 8 presses.
+const ZOOM_STEP = 2;
 // Past this zoom level we swap country borders for the 10m-resolution dataset.
 const HIGH_DETAIL_ZOOM = 2.5;
 
@@ -48,13 +55,16 @@ let zoomBehavior: ZoomBehavior<SVGSVGElement, unknown> | null = null;
 let projection: GeoProjection | null = null;
 let pathGen: GeoPath | null = null;
 let baseFeaturesById: Map<string, any> = new Map();
+// Every feature currently drawn (50m, plus 10m-only extras once loaded), for focusing.
+const featuresByTopoId = new Map<string, any>();
+// Bottom of the pannable area: Antarctica is left out of the fitted view (it's huge
+// in this projection but rarely matters) yet stays reachable by panning down.
+let panBottom = VIEWBOX_HEIGHT;
+// Antarctica's ISO 3166-1 numeric code.
+const ANTARCTICA_ID = '010';
+// Deepest zoom used when flying to a country (deeper only by hand): keeps some context.
+const FOCUS_MAX_ZOOM = 64;
 
-async function loadCountries(resolution: '50m' | '10m') {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/countries-${resolution}.json`);
-  const topology = await res.json();
-  const geojson = feature(topology, topology.objects.countries) as any;
-  return geojson.features as any[];
-}
 
 // world-atlas's 10m data has a handful of corrupt features (e.g. the Maldives)
 // whose geometry spans almost the entire projection instead of their true
@@ -80,14 +90,27 @@ async function upgradeToHighDetail() {
   if (highDetailLoaded.value || !pathGen) return;
   highDetailLoaded.value = true; // set eagerly so we don't fire twice while loading
   try {
-    const features = await loadCountries('10m');
-    const byId = new Map(features.map((f) => [String(f.id), f]));
-    shapes.value = shapes.value.map((shape) => {
+    const features = await loadCountryFeatures('10m');
+    const byId = new Map(features.map((f) => [topoKey(f), f]));
+    const upgraded = shapes.value.map((shape) => {
       const f = byId.get(shape.topoId);
       const oldFeature = baseFeaturesById.get(shape.topoId);
       if (!f || !oldFeature || !isSaneUpgrade(oldFeature, f)) return shape;
       return { ...shape, d: pathGen!(f) ?? shape.d };
     });
+    // A few small territories (Gibraltar, Tuvalu, U.S. Minor Outlying Is.) exist
+    // only in the 10m data; add them now that it's loaded.
+    const haveCountry = new Set(upgraded.map((s) => s.country?.code).filter(Boolean));
+    for (const f of features) {
+      const country = byTopoId.get(topoKey(f));
+      if (!country || haveCountry.has(country.code)) continue;
+      const [[x0, y0], [x1, y1]] = pathGen.bounds(f);
+      if (x1 - x0 > VIEWBOX_WIDTH * 0.5 || y1 - y0 > VIEWBOX_HEIGHT * 0.5) continue; // corrupt geometry guard
+      haveCountry.add(country.code);
+      featuresByTopoId.set(topoKey(f), f);
+      upgraded.push({ topoId: topoKey(f), country, d: pathGen(f) ?? '' });
+    }
+    shapes.value = upgraded;
   } catch (err) {
     console.error('Failed to load high-detail map data', err);
     highDetailLoaded.value = false;
@@ -100,17 +123,20 @@ watch(zoomScale, (scale) => {
 
 onMounted(async () => {
   try {
-    const features = await loadCountries('50m');
+    const features = await loadCountryFeatures('50m');
 
     projection = geoNaturalEarth1().fitSize([VIEWBOX_WIDTH, VIEWBOX_HEIGHT], {
       type: 'FeatureCollection',
-      features,
+      features: features.filter((f) => topoKey(f) !== ANTARCTICA_ID),
     } as any);
     pathGen = geoPath(projection);
-    baseFeaturesById = new Map(features.map((f) => [String(f.id), f]));
+    baseFeaturesById = new Map(features.map((f) => [topoKey(f), f]));
+    for (const [id, f] of baseFeaturesById) featuresByTopoId.set(id, f);
+    const antarctica = baseFeaturesById.get(ANTARCTICA_ID);
+    if (antarctica) panBottom = Math.max(VIEWBOX_HEIGHT, pathGen.bounds(antarctica)[1][1] + 8);
 
     shapes.value = features.map((f) => {
-      const topoId = String(f.id);
+      const topoId = topoKey(f);
       return {
         topoId,
         country: byTopoId.get(topoId) ?? null,
@@ -128,7 +154,7 @@ onMounted(async () => {
       .scaleExtent([MIN_ZOOM, MAX_ZOOM])
       .translateExtent([
         [0, 0],
-        [VIEWBOX_WIDTH, VIEWBOX_HEIGHT],
+        [VIEWBOX_WIDTH, panBottom],
       ])
       .on('zoom', (event) => {
         const transform: ZoomTransform = event.transform;
@@ -152,6 +178,74 @@ function zoomReset() {
   if (!svgEl.value || !zoomBehavior) return;
   select(svgEl.value).transition().duration(200).call(zoomBehavior.transform, zoomIdentity);
 }
+
+/**
+ * Bring a country into view, in the part of the map not covered by overlays
+ * (the side panel on desktop; bottom sheets on phones).
+ * - `zoom: true` (search / list picks): fly to the country and zoom to fit it.
+ * - `zoom: false` (map clicks): keep the zoom, and only pan if the country is
+ *   hidden behind an overlay.
+ */
+function focusCountry(code: string, obstructions: DOMRect[] = [], zoom = true) {
+  if (!svgEl.value || !zoomBehavior || !pathGen) return;
+  const shape = shapes.value.find((s) => s.country?.code === code);
+  const feature = shape && featuresByTopoId.get(shape.topoId);
+  if (!feature) return;
+
+  // Visible part of the map on screen, after subtracting overlays.
+  const svgRect = svgEl.value.getBoundingClientRect();
+  let visLeft = svgRect.left;
+  let visTop = svgRect.top;
+  let visRight = svgRect.right;
+  let visBottom = svgRect.bottom;
+  for (const r of obstructions) {
+    if (r.width === 0 || r.right <= svgRect.left || r.left >= svgRect.right) continue;
+    if (r.bottom <= svgRect.top || r.top >= svgRect.bottom) continue;
+    if (r.width < svgRect.width * 0.8) visRight = Math.min(visRight, r.left); // side panel
+    else visBottom = Math.min(visBottom, r.top); // full-width bottom sheet
+  }
+
+  // Screen → viewBox units (the SVG letterboxes the viewBox: preserveAspectRatio meet).
+  const s = Math.min(svgRect.width / VIEWBOX_WIDTH, svgRect.height / VIEWBOX_HEIGHT);
+  const offX = svgRect.left + (svgRect.width - VIEWBOX_WIDTH * s) / 2;
+  const offY = svgRect.top + (svgRect.height - VIEWBOX_HEIGHT * s) / 2;
+  const clampX = (v: number) => Math.min(VIEWBOX_WIDTH, Math.max(0, v));
+  const clampY = (v: number) => Math.min(VIEWBOX_HEIGHT, Math.max(0, v));
+  const vx0 = clampX((visLeft - offX) / s);
+  const vx1 = clampX((visRight - offX) / s);
+  const vy0 = clampY((visTop - offY) / s);
+  const vy1 = clampY((visBottom - offY) / s);
+  const visW = Math.max(vx1 - vx0, 1);
+  const visH = Math.max(vy1 - vy0, 1);
+
+  // Fit the country's main landmass (not, say, France's overseas departments).
+  const target = largestPolygon(feature, (g) => pathGen!.area(g));
+  const [[x0, y0], [x1, y1]] = pathGen.bounds(target);
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+
+  const current = zoomTransform(svgEl.value);
+  let k = current.k;
+  if (zoom) {
+    const fit = 0.55 / Math.max((x1 - x0) / visW, (y1 - y0) / visH, 1e-6);
+    k = Math.min(FOCUS_MAX_ZOOM, Math.max(MIN_ZOOM, fit));
+  } else {
+    // Only pan when the country's centre is outside the visible area.
+    const sx = current.k * cx + current.x;
+    const sy = current.k * cy + current.y;
+    const margin = 12;
+    if (sx > vx0 + margin && sx < vx1 - margin && sy > vy0 + margin && sy < vy1 - margin) return;
+  }
+
+  const tx = (vx0 + vx1) / 2 - k * cx;
+  const ty = (vy0 + vy1) / 2 - k * cy;
+  select(svgEl.value)
+    .transition()
+    .duration(zoom ? 750 : 450)
+    .call(zoomBehavior.transform, zoomIdentity.translate(tx, ty).scale(k));
+}
+
+defineExpose({ focusCountry });
 
 function isVisited(code: string | null) {
   if (!code) return false;
@@ -178,6 +272,11 @@ function onShapeKeydown(ev: KeyboardEvent, shape: Shape) {
   }
 }
 
+const selectedShapes = computed(() =>
+  props.selectedCode ? shapes.value.filter((s) => s.country?.code === props.selectedCode) : [],
+);
+
+
 const hoveredShape = computed(() =>
   shapes.value.find((s) => s.topoId === hoveredId.value && s.country),
 );
@@ -195,8 +294,8 @@ const hoveredShape = computed(() =>
     >
       <g ref="zoomGroup">
         <path
-          v-for="shape in shapes"
-          :key="shape.topoId"
+          v-for="(shape, i) in shapes"
+          :key="`${shape.topoId}-${i}`"
           :d="shape.d"
           :tabindex="shape.country ? 0 : -1"
           :role="shape.country ? 'button' : undefined"
@@ -216,6 +315,20 @@ const hoveredShape = computed(() =>
           @focus="hoveredId = shape.topoId"
           @blur="hoveredId = null"
         />
+
+
+        <!--
+          The selected outline is drawn again on top of everything: on the shape
+          itself, neighbours painted later would cover half the stroke on some
+          borders, making the outline look patchy.
+        -->
+        <path
+          v-for="(shape, i) in selectedShapes"
+          :key="`selected-${shape.topoId}-${i}`"
+          :d="shape.d"
+          class="country-outline"
+          aria-hidden="true"
+        />
       </g>
     </svg>
 
@@ -225,7 +338,7 @@ const hoveredShape = computed(() =>
         class="map-zoom__btn"
         :disabled="zoomScale >= MAX_ZOOM"
         aria-label="Zoom in"
-        @click="zoomBy(1.5)"
+        @click="zoomBy(ZOOM_STEP)"
       >
         <FontAwesomeIcon icon="plus" />
       </button>
@@ -234,7 +347,7 @@ const hoveredShape = computed(() =>
         class="map-zoom__btn"
         :disabled="zoomScale <= MIN_ZOOM"
         aria-label="Zoom out"
-        @click="zoomBy(1 / 1.5)"
+        @click="zoomBy(1 / ZOOM_STEP)"
       >
         <FontAwesomeIcon icon="minus" />
       </button>
@@ -294,6 +407,14 @@ const hoveredShape = computed(() =>
 
 .country-shape--visited {
   fill: var(--color-accent);
+  /* A darker edge as well as the fill, so visited isn't signalled by colour alone. */
+  stroke: var(--color-accent-strong);
+  stroke-width: 0.9;
+}
+
+/* A selected country you haven't visited gets a light accent tint, not just an outline. */
+.country-shape--selected:not(.country-shape--visited) {
+  fill: color-mix(in srgb, var(--color-accent) 30%, var(--color-land));
 }
 
 .country-shape--visited:hover,
@@ -301,10 +422,19 @@ const hoveredShape = computed(() =>
   fill: var(--color-accent-hover);
 }
 
-.country-shape--selected {
+.country-outline {
+  fill: none;
   stroke: var(--color-accent-strong);
   stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }
+
+
+
+
+
 
 .country-shape--dimmed {
   opacity: 0.25;
@@ -319,15 +449,17 @@ const hoveredShape = computed(() =>
 .map-zoom {
   position: absolute;
   top: 0.75rem;
-  right: 0.75rem;
+  /* Parent can set --map-right-inset to keep the controls clear of an overlay panel. */
+  right: calc(0.75rem + var(--map-right-inset, 0px));
+  transition: right 200ms ease;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
 }
 
 .map-zoom__btn {
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
@@ -350,6 +482,13 @@ const hoveredShape = computed(() =>
   cursor: default;
 }
 
+@media (pointer: coarse) {
+  .map-zoom__btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
 .map-zoom__btn--reset {
   font-size: 1rem;
   margin-top: 0.2rem;
@@ -363,7 +502,7 @@ const hoveredShape = computed(() =>
 
 .map-tooltip {
   position: absolute;
-  top: 0.75rem;
+  bottom: 0.75rem;
   left: 0.75rem;
   display: flex;
   align-items: center;

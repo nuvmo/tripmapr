@@ -1,26 +1,28 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import AppHeader from '../components/AppHeader.vue';
+import SheetSidebar from '../components/SheetSidebar.vue';
 import WorldMap from '../components/WorldMap.vue';
 import SearchBox from '../components/SearchBox.vue';
-import FactCard from '../components/FactCard.vue';
 import StatsPanel from '../components/StatsPanel.vue';
 import VisitedList from '../components/VisitedList.vue';
-import CountryListView from '../components/CountryListView.vue';
-import { useVisitedStore } from '../stores/visited';
-import { useThemeStore } from '../stores/theme';
+import CountryPanel, { type PanelTab } from '../components/CountryPanel.vue';
+import ListSwitcher from '../components/ListSwitcher.vue';
+import { MAIN_LIST_ID, useVisitedStore } from '../stores/visited';
 import { useAuthStore } from '../stores/auth';
 import { countries, type Country } from '../data/countries.generated';
+import { CONTINENT_ORDER, continentName } from '../lib/continents';
 
 const visited = useVisitedStore();
-const theme = useThemeStore();
 const authStore = useAuthStore();
 const router = useRouter();
-authStore.listen();
 
 const shareUrl = computed(() => {
   if (!visited.syncedUid) return '';
-  const { href } = router.resolve({ name: 'share', params: { uid: visited.syncedUid } });
+  const params: Record<string, string> = { uid: visited.syncedUid };
+  if (visited.activeListId !== MAIN_LIST_ID) params.listId = visited.activeListId;
+  const { href } = router.resolve({ name: 'share', params });
   return `${window.location.origin}${href}`;
 });
 const shareCopied = ref(false);
@@ -45,21 +47,25 @@ async function copyShareLink() {
 }
 
 const byCode = new Map(countries.map((c) => [c.code, c] as const));
-const headerFlags = countries.map((c) => c.flagEmoji).join(' ');
 const selectedCode = ref<string | null>(null);
 const selectedCountry = ref<Country | null>(null);
-const showList = ref(false);
+const panelOpen = ref(false);
+const panelTab = ref<PanelTab>('facts');
+const sheetExpanded = ref(false);
+const mapRef = ref<InstanceType<typeof WorldMap> | null>(null);
+const mapAreaEl = ref<HTMLElement | null>(null);
+
+// Suggestions on the first-visit welcome card.
+const exampleCodes = ['FR', 'JP', 'BR', 'AU'];
+const examples = exampleCodes.map((code) => byCode.get(code)).filter((c): c is Country => !!c);
+
+function openList() {
+  panelTab.value = 'list';
+  panelOpen.value = true;
+  sheetExpanded.value = false;
+}
 
 const continentFilter = ref<Set<string>>(new Set());
-const continents: { code: string; label: string }[] = [
-  { code: 'AF', label: 'Africa' },
-  { code: 'AS', label: 'Asia' },
-  { code: 'EU', label: 'Europe' },
-  { code: 'NA', label: 'North America' },
-  { code: 'OC', label: 'Oceania' },
-  { code: 'SA', label: 'South America' },
-  { code: 'AN', label: 'Antarctica' },
-];
 
 function toggleContinent(code: string) {
   const next = new Set(continentFilter.value);
@@ -78,14 +84,33 @@ const toast = ref<Toast | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 let toastId = 0;
 
-function selectCountry(code: string) {
+/** Overlays covering parts of the map (side panel, phone bottom sheets). */
+function mapObstructions(): DOMRect[] {
+  const els = [mapAreaEl.value?.querySelector('.panel'), document.querySelector('.sheet')];
+  return els.filter((el): el is Element => !!el).map((el) => el.getBoundingClientRect());
+}
+
+/**
+ * Select a country and show its facts.
+ * - 'focus': fly the map to it (search, lists, suggestions).
+ * - 'reveal': keep the zoom, just pan it out from under the panel if needed (map clicks).
+ */
+async function selectCountry(code: string, mode: 'focus' | 'reveal' = 'focus') {
   selectedCode.value = code;
   selectedCountry.value = byCode.get(code) ?? null;
+  panelTab.value = 'facts';
+  panelOpen.value = true;
+  sheetExpanded.value = false;
+  await nextTick();
+  // Let the panel and sheet settle so their final positions are measured.
+  setTimeout(() => mapRef.value?.focusCountry(code, mapObstructions(), mode === 'focus'), 260);
 }
 
 function clearSelection() {
   selectedCode.value = null;
   selectedCountry.value = null;
+  // Clicking empty ocean dismisses the facts panel, but leaves a browsing list open.
+  if (panelTab.value === 'facts') panelOpen.value = false;
 }
 
 function onSearchPick(country: Country) {
@@ -94,6 +119,11 @@ function onSearchPick(country: Country) {
     visited.add(country.code);
     showToast(country.code, country.name, true);
   }
+}
+
+function onRemove(code: string) {
+  visited.remove(code);
+  showToast(code, byCode.get(code)?.name ?? code, false);
 }
 
 function showToast(code: string, name: string, wasAdded: boolean) {
@@ -105,6 +135,14 @@ function showToast(code: string, name: string, wasAdded: boolean) {
   }, 5000);
 }
 
+// An undo toast refers to the list it was raised on; drop it when switching lists.
+watch(
+  () => visited.activeListId,
+  () => {
+    toast.value = null;
+  },
+);
+
 function undoToast() {
   if (!toast.value) return;
   visited.toggle(toast.value.code);
@@ -114,132 +152,129 @@ function undoToast() {
 
 <template>
   <div class="app">
-    <header class="app-header">
-      <div class="app-header__flags" aria-hidden="true">
-        <span class="app-header__flags-row">{{ headerFlags }}</span>
-      </div>
-      <h1>Where have <em>you</em> been?</h1>
-
-      <button
-        v-if="!authStore.isSignedIn"
-        type="button"
-        class="auth-button"
-        @click="authStore.signIn()"
-      >
-        <FontAwesomeIcon :icon="['fab', 'google']" />
-        <span class="auth-button__label">Sign in</span>
-      </button>
-      <button
-        v-else
-        type="button"
-        class="auth-button auth-button--signed-in"
-        :title="`Signed in as ${authStore.displayName ?? 'you'} — click to sign out`"
-        @click="authStore.signOutUser()"
-      >
-        <img v-if="authStore.photoURL" :src="authStore.photoURL" :alt="authStore.displayName ?? 'Account'" class="auth-button__avatar" />
-        <FontAwesomeIcon v-else icon="arrow-right-from-bracket" />
-        <span class="auth-button__label">Sign out</span>
-      </button>
-
-      <button
-        type="button"
-        class="theme-toggle"
-        :class="{ 'theme-toggle--dark': theme.theme === 'dark' }"
-        role="switch"
-        :aria-checked="theme.theme === 'dark'"
-        :aria-label="theme.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-        @click="theme.toggle()"
-      >
-        <span class="theme-toggle__track-icon theme-toggle__track-icon--sun" aria-hidden="true">
-          <FontAwesomeIcon icon="sun" />
-        </span>
-        <span class="theme-toggle__track-icon theme-toggle__track-icon--moon" aria-hidden="true">
-          <FontAwesomeIcon icon="moon" />
-        </span>
-        <span class="theme-toggle__thumb" aria-hidden="true">
-          <FontAwesomeIcon :icon="theme.theme === 'dark' ? 'moon' : 'sun'" />
-        </span>
-      </button>
-    </header>
+    <AppHeader />
 
     <div class="dashboard">
-    <aside class="sidebar">
-      <p class="sidebar__tagline">
-        Search or click the map to explore, then mark the countries you've visited.
-      </p>
+      <SheetSidebar v-model:expanded="sheetExpanded" label="Your countries">
+        <SearchBox @pick="onSearchPick" />
 
-      <SearchBox @pick="onSearchPick" />
+        <ListSwitcher v-if="authStore.isSignedIn" />
 
-      <StatsPanel />
-
-      <VisitedList :selected-code="selectedCode" @select="selectCountry" />
-
-      <div v-if="authStore.isSignedIn" class="share-panel">
-        <button type="button" class="share-panel__toggle" @click="toggleSharing">
-          <FontAwesomeIcon :icon="visited.shareEnabled ? 'xmark' : 'link'" />
-          {{ visited.shareEnabled ? 'Stop sharing my list' : 'Share my list (read-only)' }}
-        </button>
-        <div v-if="visited.shareEnabled" class="share-panel__link">
-          <input type="text" readonly :value="shareUrl" @focus="($event.target as HTMLInputElement).select()" />
-          <button type="button" @click="copyShareLink">{{ shareCopied ? 'Copied!' : 'Copy' }}</button>
+        <div v-if="visited.syncError" class="sync-error" role="alert">
+          <span>{{ visited.syncError }}</span>
+          <button type="button" aria-label="Dismiss" @click="visited.clearSyncError()">
+            <FontAwesomeIcon icon="xmark" />
+          </button>
         </div>
-      </div>
 
-      <div class="sidebar__continents" role="group" aria-label="Filter map by continent">
-        <button
-          v-for="c in continents"
-          :key="c.code"
-          type="button"
-          class="chip"
-          :class="{ 'chip--active': continentFilter.has(c.code) }"
-          @click="toggleContinent(c.code)"
-        >
-          {{ c.label }}
+        <section v-if="!visited.entries.length" class="welcome" aria-label="Getting started">
+          <h2 class="welcome__title">
+            <FontAwesomeIcon icon="earth-europe" class="welcome__icon" />
+            Start your map
+          </h2>
+          <p class="welcome__text">
+            Search for a country you've been to, or click one on the map, then mark it as visited.
+            Your stats and map fill in as you go.
+          </p>
+          <div class="welcome__examples">
+            <span class="welcome__try">Try</span>
+            <button
+              v-for="c in examples"
+              :key="c.code"
+              type="button"
+              class="chip"
+              @click="selectCountry(c.code)"
+            >
+              {{ c.flagEmoji }} {{ c.name }}
+            </button>
+          </div>
+        </section>
+        <StatsPanel v-else />
+
+        <VisitedList :selected-code="selectedCode" @select="selectCountry($event)" @remove="onRemove" />
+
+        <div v-if="authStore.isSignedIn" class="share-panel">
+          <button type="button" class="share-panel__toggle" @click="toggleSharing">
+            <FontAwesomeIcon :icon="visited.shareEnabled ? 'xmark' : 'link'" />
+            {{ visited.shareEnabled ? 'Stop sharing this list' : 'Share this list (read-only)' }}
+          </button>
+          <div v-if="visited.shareEnabled" class="share-panel__link">
+            <input type="text" readonly :value="shareUrl" @focus="($event.target as HTMLInputElement).select()" />
+            <button type="button" @click="copyShareLink">{{ shareCopied ? 'Copied!' : 'Copy' }}</button>
+          </div>
+        </div>
+
+        <div v-if="authStore.ready && !authStore.isSignedIn" class="signin-prompt">
+          <FontAwesomeIcon icon="cloud-arrow-up" class="signin-prompt__icon" />
+          <p>Sign in to save across devices, keep multiple lists, and share them.</p>
+          <button type="button" class="signin-prompt__button" @click="authStore.signIn()">
+            <FontAwesomeIcon :icon="['fab', 'google']" />
+            Sign in
+          </button>
+        </div>
+
+        <button type="button" class="sidebar__list-toggle" @click="openList">
+          <FontAwesomeIcon icon="list" />
+          Browse all countries (no map needed)
         </button>
-        <button
-          v-if="continentFilter.size"
-          type="button"
-          class="chip chip--clear"
-          @click="continentFilter = new Set()"
-        >
-          Clear
-        </button>
+
+        <footer class="sidebar__credit">
+          <img src="//nuvmo.github.io/media/img/old-dude.jpg" alt="" />
+          a <a href="//nuvmo.github.io" rel="noopener noreferrer">Nuvmo</a> project
+        </footer>
+      </SheetSidebar>
+
+      <main
+        ref="mapAreaEl"
+        class="map-area has-country-panel"
+        :class="{ 'has-country-panel--open': panelOpen }"
+      >
+        <WorldMap
+          ref="mapRef"
+          :selected-code="selectedCode"
+          :continent-filter="continentFilter"
+          @select="selectCountry($event, 'reveal')"
+          @clear="clearSelection"
+        />
+
+        <div class="map-filters" role="group" aria-label="Filter map by continent">
+          <button
+            v-for="code in CONTINENT_ORDER"
+            :key="code"
+            type="button"
+            class="chip chip--map"
+            :class="{ 'chip--active': continentFilter.has(code) }"
+            :aria-pressed="continentFilter.has(code)"
+            @click="toggleContinent(code)"
+          >
+            {{ continentName(code) }}
+          </button>
+          <button
+            v-if="continentFilter.size"
+            type="button"
+            class="chip chip--map chip--clear"
+            @click="continentFilter = new Set()"
+          >
+            <FontAwesomeIcon icon="xmark" /> Clear
+          </button>
+        </div>
+
+        <CountryPanel
+          v-model:open="panelOpen"
+          v-model:tab="panelTab"
+          :country="selectedCountry"
+          @select="selectCountry($event)"
+        />
+      </main>
+
+      <div v-if="toast" :key="toast.id" class="toast" role="status">
+        <span>
+          <FontAwesomeIcon :icon="toast.wasAdded ? 'check' : 'xmark'" />
+          {{ toast.wasAdded ? 'Added' : 'Removed' }} <strong>{{ toast.name }}</strong>
+        </span>
+        <button type="button" class="toast__undo" @click="undoToast">Undo</button>
       </div>
-
-      <FactCard v-if="selectedCountry" :country="selectedCountry" />
-      <div v-else class="sidebar__hint">
-        Search above or click any country on the map to see facts about it.
-      </div>
-
-      <button type="button" class="sidebar__list-toggle" @click="showList = !showList">
-        <FontAwesomeIcon :icon="showList ? 'chevron-up' : 'chevron-down'" />
-        {{ showList ? 'Hide full country list' : 'Show full country list (no map needed)' }}
-      </button>
-      <CountryListView v-if="showList" @select="selectCountry" />
-    </aside>
-
-    <main class="map-area">
-      <WorldMap
-        :selected-code="selectedCode"
-        :continent-filter="continentFilter"
-        @select="selectCountry"
-        @clear="clearSelection"
-      />
-    </main>
-
-    <div v-if="toast" class="toast" role="status">
-      <span>
-        <FontAwesomeIcon :icon="toast.wasAdded ? 'check' : 'xmark'" />
-        {{ toast.wasAdded ? 'Added' : 'Removed' }} <strong>{{ toast.name }}</strong>
-      </span>
-      <button type="button" class="toast__undo" @click="undoToast">Undo</button>
     </div>
-    </div>
-
-    <footer class="app-footer">
-      <img src="//nuvmo.github.io/media/img/old-dude.jpg" alt="Nuvmo logo" />
-      a <a href="//nuvmo.github.io" rel="noopener noreferrer">Nuvmo</a> project
-    </footer>
   </div>
 </template>
 
@@ -248,100 +283,8 @@ function undoToast() {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
-}
-
-.app-header {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.3rem 1.5rem;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  overflow: hidden;
-  z-index: 10;
-}
-
-.app-header__flags {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 20%,
-    black 80%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 20%,
-    black 80%,
-    transparent 100%
-  );
-}
-
-.app-header__flags-row {
-  white-space: nowrap;
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: 0.4rem;
-  opacity: 0.35;
-}
-
-.app-header h1 {
-  position: relative;
-  margin: 0;
-  font-size: 2.1rem;
-  text-align: center;
-  background: var(--color-surface);
-  padding: 0.3rem 1.5rem;
-  border-radius: 999px;
-}
-
-.app-header h1 em {
-  font-style: italic;
-  color: var(--color-accent-strong);
-}
-
-.auth-button {
-  position: absolute;
-  left: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-text);
-  border-radius: 999px;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 150ms ease;
-}
-
-.auth-button:hover {
-  background: var(--color-land-hover);
-}
-
-.auth-button--signed-in {
-  padding: 0.3rem 0.9rem 0.3rem 0.3rem;
-}
-
-.auth-button__avatar {
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
 }
 
 .dashboard {
@@ -351,89 +294,232 @@ function undoToast() {
   overflow: hidden;
 }
 
-.sidebar {
-  width: 380px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-}
-
-.theme-toggle {
-  position: absolute;
-  right: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  flex-shrink: 0;
-  width: 3.6rem;
-  height: 2rem;
-  padding: 0.2rem;
+.welcome {
+  border-radius: 14px;
+  padding: 1.1rem 1.1rem 1rem;
+  background:
+    radial-gradient(ellipse 80% 90% at 0% 0%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
+    var(--color-bg);
   border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background 150ms ease;
 }
 
-.theme-toggle:hover {
-  background: var(--color-land-hover);
-}
-
-.theme-toggle__track-icon {
-  position: absolute;
-  top: 0.2rem;
-  width: 1.6rem;
-  height: 1.6rem;
+.welcome__title {
+  margin: 0;
+  font-size: 1.15rem;
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 0.5rem;
+}
+
+.welcome__icon {
+  color: var(--color-accent);
+}
+
+.welcome__text {
+  margin: 0.45rem 0 0.85rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.welcome__examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.welcome__try {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.15rem;
+}
+
+.signin-prompt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.7rem;
+  align-items: start;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--color-border);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.signin-prompt__icon {
+  margin-top: 0.15rem;
+  color: var(--color-accent);
+}
+
+.signin-prompt p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.signin-prompt__button {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signin-prompt__button:hover {
+  background: var(--color-bg);
+}
+
+.sidebar__credit {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.8rem;
   color: var(--color-text-muted);
 }
 
-.theme-toggle__track-icon--sun {
-  left: 0.2rem;
-}
-
-.theme-toggle__track-icon--moon {
-  right: 0.2rem;
-}
-
-.theme-toggle__thumb {
-  position: absolute;
-  top: 0.2rem;
-  left: 0.2rem;
-  width: 1.6rem;
-  height: 1.6rem;
+.sidebar__credit img {
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
+}
+
+.sidebar__credit a {
   color: var(--color-accent-strong);
-  transition: transform 200ms ease;
+  text-decoration: none;
 }
 
-.theme-toggle--dark .theme-toggle__thumb {
-  transform: translateX(1.6rem);
+.sidebar__credit a:hover {
+  text-decoration: underline;
 }
 
-.sidebar__tagline {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.sidebar__continents {
+.map-area {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+}
+
+/* Continent filters float along the top of the map, clear of zoom controls and panel. */
+.map-filters {
+  position: absolute;
+  top: 1.75rem;
+  left: 1.75rem;
+  right: calc(1.75rem + 3rem + var(--map-right-inset, 0px));
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+  transition: right 200ms ease;
+  /* Fade out at the right edge rather than cutting a chip off mid-word. */
+  mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+  padding-right: 1.5rem;
+}
+
+.map-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.map-filters > * {
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.chip {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  min-height: 2rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--color-bg);
+}
+
+.chip--map {
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+}
+
+.chip--active,
+.chip--active:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.chip--clear {
+  color: var(--color-text-muted);
+}
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  /* The map fills the screen; the sidebar becomes a bottom sheet over it. */
+  .map-area {
+    flex: 1;
+    min-height: 0;
+    padding: 0.5rem 0.5rem calc(var(--drawer-peek) + 0.5rem);
+  }
+
+  .map-filters {
+    top: 1rem;
+    left: 1rem;
+    right: calc(1rem + 3.5rem);
+  }
+
+}
+
+.sync-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border: 1px solid #c0392b;
+  background: rgb(192 57 43 / 0.08);
+  color: var(--color-text);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.sync-error span {
+  flex: 1;
+}
+
+.sync-error button {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.1rem;
 }
 
 .share-panel {
@@ -489,34 +575,6 @@ function undoToast() {
   cursor: pointer;
 }
 
-.chip {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  border-radius: 999px;
-  padding: 0.3rem 0.8rem;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.chip--active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-
-.chip--clear {
-  color: var(--color-text-muted);
-}
-
-.sidebar__hint {
-  background: var(--color-bg);
-  border: 1px dashed var(--color-border);
-  border-radius: 12px;
-  padding: 1.1rem;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
 .sidebar__list-toggle {
   display: inline-flex;
   align-items: center;
@@ -529,72 +587,6 @@ function undoToast() {
   cursor: pointer;
   padding: 0.3rem 0;
   text-align: left;
-}
-
-.map-area {
-  flex: 1;
-  min-width: 0;
-  padding: 1rem;
-  display: flex;
-}
-
-@media (max-width: 760px) {
-  .app-header {
-    padding: 1rem 5.6rem 1rem 3.2rem;
-  }
-
-  .app-header h1 {
-    font-size: 1.1rem;
-    padding: 0.3rem 0.9rem;
-  }
-
-  .app-header__flags-row {
-    font-size: 1.4rem;
-  }
-
-  .auth-button {
-    left: 1rem;
-    padding: 0.4rem;
-  }
-
-  .auth-button--signed-in {
-    padding: 0.25rem;
-  }
-
-  .auth-button__label {
-    display: none;
-  }
-
-  .dashboard {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: auto;
-    max-height: 45vh;
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .map-area {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-@media (max-width: 340px) {
-  .app-header {
-    padding: 1rem 5.4rem 1rem 3rem;
-  }
-
-  .app-header h1 {
-    font-size: 0.95rem;
-    padding: 0.3rem 0.7rem;
-  }
-
-  .auth-button {
-    left: 0.75rem;
-  }
 }
 
 .toast {
@@ -622,32 +614,16 @@ function undoToast() {
   cursor: pointer;
 }
 
-.app-footer {
-  flex-shrink: 0;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+@media (max-width: 760px) {
+  /* Below the header, clear of the bottom sheets. */
+  .toast {
+    top: 4.25rem;
+    bottom: auto;
+    white-space: nowrap;
+  }
 }
 
-.app-footer img {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  vertical-align: middle;
-}
-
-.app-footer a {
-  color: var(--color-accent-strong);
-  text-decoration: none;
-}
-
-.app-footer a:hover {
-  text-decoration: underline;
+.toast__undo {
+  min-height: 2rem;
 }
 </style>

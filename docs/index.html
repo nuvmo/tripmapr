@@ -8,13 +8,13 @@
     <title>Where have you been?</title>
     <script>
       (function () {
-        var stored = localStorage.getItem('wyb:theme');
-        var theme =
-          stored === 'light' || stored === 'dark'
-            ? stored
-            : window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+        // Dark by default; a theme the user picked with the toggle wins.
+        // Keep in sync with loadInitialTheme() in src/stores/theme.ts.
+        var stored = null;
+        try {
+          stored = localStorage.getItem('wyb:theme');
+        } catch (e) {}
+        var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.style.colorScheme = theme;
       })();
@@ -37,8 +37,8 @@
         }
       })(window.location);
     </script>
-    <script type="module" crossorigin src="/where-have-you-been/assets/index-Dq9vIB3O.js"></script>
-    <link rel="stylesheet" crossorigin href="/where-have-you-been/assets/index-Cu8vL6Bl.css">
+    <script type="module" crossorigin src="/where-have-you-been/assets/index-VgZ3dhcl.js"></script>
+    <link rel="stylesheet" crossorigin href="/where-have-you-been/assets/index-B_VpfKRy.css">
   </head>
   <body>
     <div id="app"></div>

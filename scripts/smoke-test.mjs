@@ -33,7 +33,7 @@ await page.screenshot({ path: '/tmp/wyb-03-factcard.png' });
 const toastText = await page.locator('.toast').innerText().catch(() => null);
 console.log('toast:', toastText);
 
-const statsText = await page.locator('.stats').innerText();
+const statsText = await page.locator('.stats__count-value').innerText();
 console.log('stats after adding one country:\n', statsText);
 
 // Click a different country directly on the map

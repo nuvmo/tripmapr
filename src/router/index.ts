@@ -8,7 +8,7 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'dashboard', component: Dashboard },
     { path: '/country/:code', name: 'country', component: CountryDetail, props: true },
-    { path: '/share/:uid', name: 'share', component: ShareView, props: true },
+    { path: '/share/:uid/:listId?', name: 'share', component: ShareView, props: true },
   ],
   scrollBehavior() {
     return { top: 0 };

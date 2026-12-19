@@ -61,7 +61,7 @@ function onBlur() {
       ref="inputEl"
       v-model="query"
       type="text"
-      placeholder="Search countries you've visited… (try “Holland” or “Côte d'Ivoire”)"
+      placeholder="Search for a country…"
       autocomplete="off"
       role="combobox"
       :aria-expanded="isOpen"

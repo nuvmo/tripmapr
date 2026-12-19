@@ -3,10 +3,16 @@ import { defineStore } from 'pinia';
 const STORAGE_KEY = 'wyb:theme';
 type Theme = 'light' | 'dark';
 
+// Dark by default; a theme the user picked with the toggle wins.
+// Keep in sync with the pre-paint script in index.html.
 function loadInitialTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark') return stored;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // storage unavailable; fall through to the default
+  }
+  return 'dark';
 }
 
 function applyTheme(theme: Theme) {

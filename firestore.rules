@@ -1,16 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in user can only read/write their own visited-countries doc.
+    // Each signed-in user can only read/write their own lists: the main list
+    // at visited/{uid} plus any extra lists at visited/{uid}/lists/{listId}.
     match /visited/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /lists/{listId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
     }
 
-    // A public, read-only snapshot a user opts into publishing; only the
-    // owner can create/update/delete their own share.
+    // Public, read-only snapshots a user opts into publishing (shares/{uid} for
+    // the main list, shares/{uid}/lists/{listId} for the others); only the
+    // owner can create/update/delete their own shares.
     match /shares/{uid} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == uid;
+
+      match /lists/{listId} {
+        allow read: if true;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
     }
   }
 }

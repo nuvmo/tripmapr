@@ -23,6 +23,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "fun"
     }
   ],
+  "AX": [
+    {
+      "id": "AX-0",
+      "text": "The capital of Aland is Mariehamn.",
+      "tone": "fun"
+    }
+  ],
   "AL": [
     {
       "id": "AL-0",
@@ -57,6 +64,40 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "AS": [
+    {
+      "id": "AS-0",
+      "text": "The average year-round temperature in American Samoa is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "AS-1",
+      "text": "American Samoa's system of government is officially classed as a \"US Territory\".",
+      "tone": "historical"
+    },
+    {
+      "id": "AS-2",
+      "text": "American Samoa is home to roughly 55,465 people.",
+      "tone": "surprising"
+    }
+  ],
+  "AD": [
+    {
+      "id": "AD-0",
+      "text": "Andorra is landlocked — not a single metre of coastline, so its navy (if it has one) does its sailing on rivers and lakes.",
+      "tone": "surprising"
+    },
+    {
+      "id": "AD-1",
+      "text": "The average year-round temperature in Andorra is roughly 8°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "AD-2",
+      "text": "Andorra's system of government is officially classed as a \"Parliamentary Coprincipality\".",
+      "tone": "historical"
+    }
+  ],
   "AO": [
     {
       "id": "AO-0",
@@ -74,6 +115,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "AI": [
+    {
+      "id": "AI-0",
+      "text": "The average year-round temperature in Anguilla is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "AI-1",
+      "text": "Anguilla's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "AI-2",
+      "text": "Anguilla is home to roughly 15,094 people.",
+      "tone": "surprising"
+    }
+  ],
   "AQ": [
     {
       "id": "AQ-0",
@@ -84,6 +142,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "AQ-1",
       "text": "Antarctica is home to roughly 1,106 people.",
       "tone": "surprising"
+    }
+  ],
+  "AG": [
+    {
+      "id": "AG-0",
+      "text": "Antigua and Barbuda's national dish is Pepperpot, Fungee — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "AG-1",
+      "text": "The average year-round temperature in Antigua and Barbuda is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "AG-2",
+      "text": "Antigua and Barbuda's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
     }
   ],
   "AR": [
@@ -123,6 +198,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "AM-2",
       "text": "The average year-round temperature in Armenia is roughly 8°C.",
       "tone": "fun"
+    }
+  ],
+  "AW": [
+    {
+      "id": "AW-0",
+      "text": "Aruba's national dish is Keshi yena — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "AW-1",
+      "text": "The average year-round temperature in Aruba is roughly 29°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "AW-2",
+      "text": "Aruba's system of government is officially classed as a \"Nonmetropolitan Territory of The Netherlands\".",
+      "tone": "historical"
     }
   ],
   "AU": [
@@ -198,6 +290,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "BH": [
+    {
+      "id": "BH-0",
+      "text": "Bahrain's national dish is Machboos — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "BH-1",
+      "text": "The average year-round temperature in Bahrain is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "BH-2",
+      "text": "Bahrain's system of government is officially classed as a \"Monarchy (Emirate)\".",
+      "tone": "historical"
+    }
+  ],
   "BD": [
     {
       "id": "BD-0",
@@ -212,6 +321,23 @@ export const factsByCountry: Record<string, Fact[]> = {
     {
       "id": "BD-2",
       "text": "Bangladesh's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    }
+  ],
+  "BB": [
+    {
+      "id": "BB-0",
+      "text": "Barbados's national dish is Cou-Cou and Flying Fish — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "BB-1",
+      "text": "The average year-round temperature in Barbados is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "BB-2",
+      "text": "Barbados's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
     }
   ],
@@ -281,6 +407,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "BJ-2",
       "text": "Benin is home to roughly 11,485,048 people.",
       "tone": "surprising"
+    }
+  ],
+  "BM": [
+    {
+      "id": "BM-0",
+      "text": "Bermuda's national dish is Bermuda fish chowder — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "BM-1",
+      "text": "The average year-round temperature in Bermuda is roughly 22°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "BM-2",
+      "text": "Bermuda's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
     }
   ],
   "BT": [
@@ -373,6 +516,30 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "fun"
     }
   ],
+  "IO": [
+    {
+      "id": "IO-0",
+      "text": "The average year-round temperature in British Indian Ocean Territory is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "IO-1",
+      "text": "British Indian Ocean Territory's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "IO-2",
+      "text": "British Indian Ocean Territory is home to roughly 0 people.",
+      "tone": "surprising"
+    }
+  ],
+  "VG": [
+    {
+      "id": "VG-0",
+      "text": "The capital of British Virgin Islands is Road Town.",
+      "tone": "fun"
+    }
+  ],
   "BN": [
     {
       "id": "BN-0",
@@ -441,6 +608,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "CV": [
+    {
+      "id": "CV-0",
+      "text": "Cabo Verde's national dish is Cachupa — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "CV-1",
+      "text": "The average year-round temperature in Cabo Verde is roughly 23°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "CV-2",
+      "text": "Cabo Verde's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    }
+  ],
   "KH": [
     {
       "id": "KH-0",
@@ -495,6 +679,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "CA-3",
       "text": "The average year-round temperature in Canada is roughly -4°C.",
       "tone": "fun"
+    }
+  ],
+  "KY": [
+    {
+      "id": "KY-0",
+      "text": "The average year-round temperature in Cayman Islands is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "KY-1",
+      "text": "Cayman Islands's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "KY-2",
+      "text": "Cayman Islands is home to roughly 64,174 people.",
+      "tone": "surprising"
     }
   ],
   "CF": [
@@ -592,6 +793,40 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "KM": [
+    {
+      "id": "KM-0",
+      "text": "The average year-round temperature in Comoros is roughly 24°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "KM-1",
+      "text": "Comoros's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "KM-2",
+      "text": "Comoros is home to roughly 832,322 people.",
+      "tone": "surprising"
+    }
+  ],
+  "CK": [
+    {
+      "id": "CK-0",
+      "text": "The average year-round temperature in Cook Islands is roughly 25°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "CK-1",
+      "text": "Cook Islands's system of government is officially classed as a \"Nonmetropolitan Territory of New Zealand\".",
+      "tone": "historical"
+    },
+    {
+      "id": "CK-2",
+      "text": "Cook Islands is home to roughly 17,379 people.",
+      "tone": "surprising"
+    }
+  ],
   "CR": [
     {
       "id": "CR-0",
@@ -641,6 +876,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "CU-2",
       "text": "Cuba's system of government is officially classed as a \"Socialistic Republic\".",
       "tone": "historical"
+    }
+  ],
+  "CW": [
+    {
+      "id": "CW-0",
+      "text": "The capital of Curacao is Willemstad.",
+      "tone": "fun"
     }
   ],
   "CY": [
@@ -726,6 +968,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "DJ-2",
       "text": "Djibouti is home to roughly 958,920 people.",
       "tone": "surprising"
+    }
+  ],
+  "DM": [
+    {
+      "id": "DM-0",
+      "text": "Dominica's national dish is Mountain chicken, Fish broth — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "DM-1",
+      "text": "The average year-round temperature in Dominica is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "DM-2",
+      "text": "Dominica's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
     }
   ],
   "DO": [
@@ -920,6 +1179,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "fun"
     }
   ],
+  "FO": [
+    {
+      "id": "FO-0",
+      "text": "The average year-round temperature in Faroe Islands is roughly 7°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "FO-1",
+      "text": "Faroe Islands's system of government is officially classed as a \"Part of Denmark\".",
+      "tone": "historical"
+    },
+    {
+      "id": "FO-2",
+      "text": "Faroe Islands is home to roughly 48,497 people.",
+      "tone": "surprising"
+    }
+  ],
   "FJ": [
     {
       "id": "FJ-0",
@@ -979,6 +1255,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "FR-3",
       "text": "The average year-round temperature in France is roughly 12°C.",
       "tone": "fun"
+    }
+  ],
+  "PF": [
+    {
+      "id": "PF-0",
+      "text": "The average year-round temperature in French Polynesia is roughly 24°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "PF-1",
+      "text": "French Polynesia's system of government is officially classed as a \"Nonmetropolitan Territory of France\".",
+      "tone": "historical"
+    },
+    {
+      "id": "PF-2",
+      "text": "French Polynesia is home to roughly 277,679 people.",
+      "tone": "surprising"
     }
   ],
   "TF": [
@@ -1088,6 +1381,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "GI": [
+    {
+      "id": "GI-0",
+      "text": "The average year-round temperature in Gibraltar is roughly 18°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "GI-1",
+      "text": "Gibraltar's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "GI-2",
+      "text": "Gibraltar is home to roughly 33,718 people.",
+      "tone": "surprising"
+    }
+  ],
   "GR": [
     {
       "id": "GR-0",
@@ -1127,6 +1437,40 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "GD": [
+    {
+      "id": "GD-0",
+      "text": "Grenada's national dish is Oil Down — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "GD-1",
+      "text": "The average year-round temperature in Grenada is roughly 26°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "GD-2",
+      "text": "Grenada's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    }
+  ],
+  "GU": [
+    {
+      "id": "GU-0",
+      "text": "The average year-round temperature in Guam is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "GU-1",
+      "text": "Guam's system of government is officially classed as a \"US Territory\".",
+      "tone": "historical"
+    },
+    {
+      "id": "GU-2",
+      "text": "Guam is home to roughly 165,768 people.",
+      "tone": "surprising"
+    }
+  ],
   "GT": [
     {
       "id": "GT-0",
@@ -1142,6 +1486,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "GT-2",
       "text": "Guatemala's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "GG": [
+    {
+      "id": "GG-0",
+      "text": "The capital of Guernsey is St. Peter Port.",
+      "tone": "fun"
     }
   ],
   "GN": [
@@ -1212,6 +1563,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "HM": [
+    {
+      "id": "HM-0",
+      "text": "The average year-round temperature in Heard Island and McDonald Islands is roughly 2°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "HM-1",
+      "text": "Heard Island and McDonald Islands's system of government is officially classed as a \"Territory of Australia\".",
+      "tone": "historical"
+    },
+    {
+      "id": "HM-2",
+      "text": "Heard Island and McDonald Islands is home to roughly 0 people.",
+      "tone": "surprising"
+    }
+  ],
   "HN": [
     {
       "id": "HN-0",
@@ -1227,6 +1595,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "HN-2",
       "text": "Honduras's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "HK": [
+    {
+      "id": "HK-0",
+      "text": "Hong Kong's national dish is Char siu — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "HK-1",
+      "text": "Hong Kong's system of government is officially classed as a \"Special Administrative Region of China\".",
+      "tone": "historical"
+    },
+    {
+      "id": "HK-2",
+      "text": "Hong Kong is home to roughly 7,451,000 people.",
+      "tone": "surprising"
     }
   ],
   "HU": [
@@ -1368,6 +1753,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "IM": [
+    {
+      "id": "IM-0",
+      "text": "The capital of Isle of Man is Douglas.",
+      "tone": "fun"
+    }
+  ],
   "IL": [
     {
       "id": "IL-0",
@@ -1463,6 +1855,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "fun"
     }
   ],
+  "JE": [
+    {
+      "id": "JE-0",
+      "text": "The capital of Jersey is Saint Helier.",
+      "tone": "fun"
+    }
+  ],
   "JO": [
     {
       "id": "JO-0",
@@ -1517,6 +1916,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "KE-3",
       "text": "Kenya's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "KI": [
+    {
+      "id": "KI-0",
+      "text": "The average year-round temperature in Kiribati is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "KI-1",
+      "text": "Kiribati's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "KI-2",
+      "text": "Kiribati is home to roughly 115,847 people.",
+      "tone": "surprising"
     }
   ],
   "XK": [
@@ -1667,6 +2083,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "surprising"
     }
   ],
+  "LI": [
+    {
+      "id": "LI-0",
+      "text": "Liechtenstein is landlocked — not a single metre of coastline, so its navy (if it has one) does its sailing on rivers and lakes.",
+      "tone": "surprising"
+    },
+    {
+      "id": "LI-1",
+      "text": "The average year-round temperature in Liechtenstein is roughly 8°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "LI-2",
+      "text": "Liechtenstein's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    }
+  ],
   "LT": [
     {
       "id": "LT-0",
@@ -1699,6 +2132,18 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "LU-2",
       "text": "The average year-round temperature in Luxembourg is roughly 10°C.",
       "tone": "fun"
+    }
+  ],
+  "MO": [
+    {
+      "id": "MO-0",
+      "text": "Macao's system of government is officially classed as a \"Special Administrative Region of China\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MO-1",
+      "text": "Macao is home to roughly 631,636 people.",
+      "tone": "surprising"
     }
   ],
   "MG": [
@@ -1757,6 +2202,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "MV": [
+    {
+      "id": "MV-0",
+      "text": "The average year-round temperature in Maldives is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MV-1",
+      "text": "Maldives's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MV-2",
+      "text": "Maldives is home to roughly 515,696 people.",
+      "tone": "surprising"
+    }
+  ],
   "ML": [
     {
       "id": "ML-0",
@@ -1774,6 +2236,40 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "MT": [
+    {
+      "id": "MT-0",
+      "text": "Malta's national dish is Pastizzi, Rabbit Stew (Fenkata) — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "MT-1",
+      "text": "The average year-round temperature in Malta is roughly 20°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MT-2",
+      "text": "Malta's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    }
+  ],
+  "MH": [
+    {
+      "id": "MH-0",
+      "text": "The average year-round temperature in Marshall Islands is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MH-1",
+      "text": "Marshall Islands's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MH-2",
+      "text": "Marshall Islands is home to roughly 58,413 people.",
+      "tone": "surprising"
+    }
+  ],
   "MR": [
     {
       "id": "MR-0",
@@ -1789,6 +2285,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "MR-2",
       "text": "Mauritania's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "MU": [
+    {
+      "id": "MU-0",
+      "text": "The average year-round temperature in Mauritius is roughly 23°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MU-1",
+      "text": "Mauritius's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MU-2",
+      "text": "Mauritius is home to roughly 1,265,303 people.",
+      "tone": "surprising"
     }
   ],
   "MX": [
@@ -1813,6 +2326,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "fun"
     }
   ],
+  "FM": [
+    {
+      "id": "FM-0",
+      "text": "The average year-round temperature in Micronesia is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "FM-1",
+      "text": "Micronesia's system of government is officially classed as a \"Federal Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "FM-2",
+      "text": "Micronesia is home to roughly 112,640 people.",
+      "tone": "surprising"
+    }
+  ],
   "MD": [
     {
       "id": "MD-0",
@@ -1828,6 +2358,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "MD-2",
       "text": "The average year-round temperature in Moldova is roughly 11°C.",
       "tone": "fun"
+    }
+  ],
+  "MC": [
+    {
+      "id": "MC-0",
+      "text": "The average year-round temperature in Monaco is roughly 14°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MC-1",
+      "text": "Monaco's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MC-2",
+      "text": "Monaco is home to roughly 38,682 people.",
+      "tone": "surprising"
     }
   ],
   "MN": [
@@ -1857,6 +2404,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "ME-1",
       "text": "The capital of Montenegro is Podgorica.",
       "tone": "fun"
+    }
+  ],
+  "MS": [
+    {
+      "id": "MS-0",
+      "text": "The average year-round temperature in Montserrat is roughly 26°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MS-1",
+      "text": "Montserrat's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MS-2",
+      "text": "Montserrat is home to roughly 5,900 people.",
+      "tone": "surprising"
     }
   ],
   "MA": [
@@ -1929,6 +2493,23 @@ export const factsByCountry: Record<string, Fact[]> = {
     {
       "id": "NA-2",
       "text": "Namibia is home to roughly 2,448,255 people.",
+      "tone": "surprising"
+    }
+  ],
+  "NR": [
+    {
+      "id": "NR-0",
+      "text": "The average year-round temperature in Nauru is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "NR-1",
+      "text": "Nauru's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "NR-2",
+      "text": "Nauru is home to roughly 12,704 people.",
       "tone": "surprising"
     }
   ],
@@ -2061,6 +2642,40 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "NU": [
+    {
+      "id": "NU-0",
+      "text": "The average year-round temperature in Niue is roughly 25°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "NU-1",
+      "text": "Niue's system of government is officially classed as a \"Nonmetropolitan Territory of New Zealand\".",
+      "tone": "historical"
+    },
+    {
+      "id": "NU-2",
+      "text": "Niue is home to roughly 1,624 people.",
+      "tone": "surprising"
+    }
+  ],
+  "NF": [
+    {
+      "id": "NF-0",
+      "text": "The average year-round temperature in Norfolk Island is roughly 19°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "NF-1",
+      "text": "Norfolk Island's system of government is officially classed as a \"Territory of Australia\".",
+      "tone": "historical"
+    },
+    {
+      "id": "NF-2",
+      "text": "Norfolk Island is home to roughly 2,169 people.",
+      "tone": "surprising"
+    }
+  ],
   "KP": [
     {
       "id": "KP-0",
@@ -2093,6 +2708,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "MK-2",
       "text": "The average year-round temperature in North Macedonia is roughly 11°C.",
       "tone": "fun"
+    }
+  ],
+  "MP": [
+    {
+      "id": "MP-0",
+      "text": "The average year-round temperature in Northern Mariana Islands is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "MP-1",
+      "text": "Northern Mariana Islands's system of government is officially classed as a \"Commonwealth of the US\".",
+      "tone": "historical"
+    },
+    {
+      "id": "MP-2",
+      "text": "Northern Mariana Islands is home to roughly 56,882 people.",
+      "tone": "surprising"
     }
   ],
   "NO": [
@@ -2149,6 +2781,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "PK-2",
       "text": "Pakistan's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "PW": [
+    {
+      "id": "PW-0",
+      "text": "The average year-round temperature in Palau is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "PW-1",
+      "text": "Palau's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "PW-2",
+      "text": "Palau is home to roughly 17,907 people.",
+      "tone": "surprising"
     }
   ],
   "PS": [
@@ -2261,6 +2910,13 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "PH-3",
       "text": "Philippines's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "PN": [
+    {
+      "id": "PN-0",
+      "text": "The capital of Pitcairn Islands is Adamstown.",
+      "tone": "fun"
     }
   ],
   "PL": [
@@ -2409,6 +3065,156 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "BL": [
+    {
+      "id": "BL-0",
+      "text": "The capital of Saint Barthelemy is Gustavia.",
+      "tone": "fun"
+    }
+  ],
+  "SH": [
+    {
+      "id": "SH-0",
+      "text": "The average year-round temperature in Saint Helena is roughly 18°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "SH-1",
+      "text": "Saint Helena's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "SH-2",
+      "text": "Saint Helena is home to roughly 6,600 people.",
+      "tone": "surprising"
+    }
+  ],
+  "KN": [
+    {
+      "id": "KN-0",
+      "text": "The average year-round temperature in Saint Kitts and Nevis is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "KN-1",
+      "text": "Saint Kitts and Nevis's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "KN-2",
+      "text": "Saint Kitts and Nevis is home to roughly 52,441 people.",
+      "tone": "surprising"
+    }
+  ],
+  "LC": [
+    {
+      "id": "LC-0",
+      "text": "The average year-round temperature in Saint Lucia is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "LC-1",
+      "text": "Saint Lucia's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "LC-2",
+      "text": "Saint Lucia is home to roughly 181,889 people.",
+      "tone": "surprising"
+    }
+  ],
+  "MF": [
+    {
+      "id": "MF-0",
+      "text": "The capital of Saint Martin is Marigot.",
+      "tone": "fun"
+    }
+  ],
+  "PM": [
+    {
+      "id": "PM-0",
+      "text": "The average year-round temperature in Saint Pierre and Miquelon is roughly 6°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "PM-1",
+      "text": "Saint Pierre and Miquelon's system of government is officially classed as a \"Territorial Collectivity of France\".",
+      "tone": "historical"
+    },
+    {
+      "id": "PM-2",
+      "text": "Saint Pierre and Miquelon is home to roughly 5,888 people.",
+      "tone": "surprising"
+    }
+  ],
+  "VC": [
+    {
+      "id": "VC-0",
+      "text": "The average year-round temperature in Saint Vincent and the Grenadines is roughly 26°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "VC-1",
+      "text": "Saint Vincent and the Grenadines's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "VC-2",
+      "text": "Saint Vincent and the Grenadines is home to roughly 110,210 people.",
+      "tone": "surprising"
+    }
+  ],
+  "WS": [
+    {
+      "id": "WS-0",
+      "text": "The average year-round temperature in Samoa is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "WS-1",
+      "text": "Samoa's system of government is officially classed as a \"Parliamentary Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "WS-2",
+      "text": "Samoa is home to roughly 196,130 people.",
+      "tone": "surprising"
+    }
+  ],
+  "SM": [
+    {
+      "id": "SM-0",
+      "text": "San Marino's national dish is Torta Tre Monti — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "SM-1",
+      "text": "San Marino is landlocked — not a single metre of coastline, so its navy (if it has one) does its sailing on rivers and lakes.",
+      "tone": "surprising"
+    },
+    {
+      "id": "SM-2",
+      "text": "The average year-round temperature in San Marino is roughly 13°C.",
+      "tone": "fun"
+    }
+  ],
+  "ST": [
+    {
+      "id": "ST-0",
+      "text": "The average year-round temperature in Sao Tome and Principe is roughly 24°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "ST-1",
+      "text": "Sao Tome and Principe's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "ST-2",
+      "text": "Sao Tome and Principe is home to roughly 211,028 people.",
+      "tone": "surprising"
+    }
+  ],
   "SA": [
     {
       "id": "SA-0",
@@ -2460,6 +3266,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "SC": [
+    {
+      "id": "SC-0",
+      "text": "The average year-round temperature in Seychelles is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "SC-1",
+      "text": "Seychelles's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    },
+    {
+      "id": "SC-2",
+      "text": "Seychelles is home to roughly 96,762 people.",
+      "tone": "surprising"
+    }
+  ],
   "SL": [
     {
       "id": "SL-0",
@@ -2475,6 +3298,35 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "SL-2",
       "text": "Sierra Leone is home to roughly 7,650,154 people.",
       "tone": "surprising"
+    }
+  ],
+  "SG": [
+    {
+      "id": "SG-0",
+      "text": "Chewing gum has been banned for sale in Singapore since 1992 (with some medical/dental exceptions).",
+      "tone": "humorous"
+    },
+    {
+      "id": "SG-1",
+      "text": "Singapore's national dish is Chilli crab, Hainanese Chicken Rice — if you haven't tried it, that's your homework.",
+      "tone": "fun"
+    },
+    {
+      "id": "SG-2",
+      "text": "The average year-round temperature in Singapore is roughly 28°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "SG-3",
+      "text": "Singapore's system of government is officially classed as a \"Republic\".",
+      "tone": "historical"
+    }
+  ],
+  "SX": [
+    {
+      "id": "SX-0",
+      "text": "The capital of Sint Maarten is Philipsburg.",
+      "tone": "fun"
     }
   ],
   "SK": [
@@ -2565,6 +3417,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "ZA-3",
       "text": "South Africa's system of government is officially classed as a \"Republic\".",
       "tone": "historical"
+    }
+  ],
+  "GS": [
+    {
+      "id": "GS-0",
+      "text": "South Georgia and the South Sandwich Islands's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "GS-1",
+      "text": "South Georgia and the South Sandwich Islands is home to roughly 30 people.",
+      "tone": "surprising"
+    },
+    {
+      "id": "GS-2",
+      "text": "The capital of South Georgia and the South Sandwich Islands is King Edward Point.",
+      "tone": "fun"
     }
   ],
   "KR": [
@@ -2825,6 +3694,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "surprising"
     }
   ],
+  "TO": [
+    {
+      "id": "TO-0",
+      "text": "The average year-round temperature in Tonga is roughly 25°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "TO-1",
+      "text": "Tonga's system of government is officially classed as a \"Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "TO-2",
+      "text": "Tonga is home to roughly 103,197 people.",
+      "tone": "surprising"
+    }
+  ],
   "TT": [
     {
       "id": "TT-0",
@@ -2895,6 +3781,48 @@ export const factsByCountry: Record<string, Fact[]> = {
     {
       "id": "TM-2",
       "text": "The average year-round temperature in Turkmenistan is roughly 17°C.",
+      "tone": "fun"
+    }
+  ],
+  "TC": [
+    {
+      "id": "TC-0",
+      "text": "The average year-round temperature in Turks and Caicos Islands is roughly 26°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "TC-1",
+      "text": "Turks and Caicos Islands's system of government is officially classed as a \"Dependent Territory of the UK\".",
+      "tone": "historical"
+    },
+    {
+      "id": "TC-2",
+      "text": "Turks and Caicos Islands is home to roughly 37,665 people.",
+      "tone": "surprising"
+    }
+  ],
+  "TV": [
+    {
+      "id": "TV-0",
+      "text": "The average year-round temperature in Tuvalu is roughly 29°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "TV-1",
+      "text": "Tuvalu's system of government is officially classed as a \"Constitutional Monarchy\".",
+      "tone": "historical"
+    },
+    {
+      "id": "TV-2",
+      "text": "Tuvalu is home to roughly 11,508 people.",
+      "tone": "surprising"
+    }
+  ],
+  "UM": [],
+  "VI": [
+    {
+      "id": "VI-0",
+      "text": "The capital of U.S. Virgin Islands is Charlotte Amalie.",
       "tone": "fun"
     }
   ],
@@ -3049,6 +3977,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "tone": "historical"
     }
   ],
+  "VA": [
+    {
+      "id": "VA-0",
+      "text": "The average year-round temperature in Vatican City is roughly 16°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "VA-1",
+      "text": "Vatican City's system of government is officially classed as a \"Independent Church State\".",
+      "tone": "historical"
+    },
+    {
+      "id": "VA-2",
+      "text": "Vatican City is home to roughly 825 people.",
+      "tone": "surprising"
+    }
+  ],
   "VE": [
     {
       "id": "VE-0",
@@ -3086,6 +4031,23 @@ export const factsByCountry: Record<string, Fact[]> = {
       "id": "VN-3",
       "text": "Vietnam's system of government is officially classed as a \"Socialistic Republic\".",
       "tone": "historical"
+    }
+  ],
+  "WF": [
+    {
+      "id": "WF-0",
+      "text": "The average year-round temperature in Wallis and Futuna is roughly 27°C.",
+      "tone": "fun"
+    },
+    {
+      "id": "WF-1",
+      "text": "Wallis and Futuna's system of government is officially classed as a \"Nonmetropolitan Territory of France\".",
+      "tone": "historical"
+    },
+    {
+      "id": "WF-2",
+      "text": "Wallis and Futuna is home to roughly 15,289 people.",
+      "tone": "surprising"
     }
   ],
   "EH": [

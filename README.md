@@ -3,63 +3,97 @@
 Search for countries you've travelled to, see them light up on a world map, and get a fun or
 humorous fact about each one. Built from `SPEC.md`.
 
-## Status
+## Features
 
-This is a v1 implementation of the spec's core loop (search → add → map → fact), built as a
-**local-first, no-login** app: your visited-country list lives in `localStorage`, matching the
-"anonymous/local mode" option discussed in `SPEC.md` §9.2. Auth, a backend, public share links and
-sharing/export are not implemented yet — see `SPEC.md` for the full v1/v2 scope.
+- **Map:** an interactive world map of 239 countries and territories. Pan by dragging; zoom with
+  the scroll wheel, pinch or the buttons, up to 256×, so microstates like Monaco and Malta can be
+  clicked directly. Border detail sharpens automatically once you zoom in.
+- **Search** handles aliases and accents (try "Holland" or "Cote d'Ivoire"). Picking a result
+  marks it visited, with an Undo popup, and flies the map to the country.
+- **Country panel:** clicking a country opens a panel over the map with **Facts** (capital, a
+  rotating fun fact, mark or unmark as visited) and an **All countries** list that works without
+  the map. Each country also has a full details page (`/country/:code`) with a locator globe.
+- **Stats:** countries visited, the percentage of the world's countries and of its population,
+  and continents covered. Your visited list is grouped by continent, and continent filters dim
+  the rest of the map.
+- **Accounts (optional):** sign in with Google to sync across devices, keep multiple lists, and
+  share any list as a public, read-only page (`/share/:uid` or `/share/:uid/:listId`). Signed
+  out, your list is kept in `localStorage`, and it merges into your account when you sign in.
+- **Light and dark themes** and a phone layout (a full-screen map with bottom sheets).
 
 ## Stack
 
-- Vue 3 (`<script setup>`, TypeScript) + Vite
-- Pinia for the visited-countries store (persisted to `localStorage`)
-- Vue Router for the dashboard (`/`) and per-country detail pages (`/country/:code`)
-- D3 (`d3-geo`, `d3-zoom`) + `topojson-client` rendering `world-atlas` TopoJSON directly in a Vue
-  component (no React-specific map library needed), with click/drag-to-pan and scroll/pinch/button
-  zoom
-- `@fontsource-variable/fraunces` (headings) + `@fontsource-variable/plus-jakarta-sans` (body),
-  self-hosted so there's no external font-CDN dependency at runtime
+- Vue 3 (`<script setup>`, TypeScript) + Vite, Pinia, Vue Router
+- D3 (`d3-geo`, `d3-zoom`) + `topojson-client` rendering `world-atlas` TopoJSON as SVG, with no
+  map library
+- Firebase: Auth (Google sign-in) and Firestore (lists and shares). Security rules are in
+  `firestore.rules`.
+- Font Awesome icons. Space Grotesk (headings) and Plus Jakarta Sans (body) are self-hosted via
+  `@fontsource-variable`.
 
 ## Data
 
-`scripts/generate-data.mjs` is a one-off build script (not run at app runtime) that merges several
-public npm datasets — `world-atlas` (map shapes + ISO numeric codes), `i18n-iso-countries`
-(ISO 3166-1 alpha-2 codes), `countries-list` (names/aliases/capitals/continents) and `country-json`
-(population, area, national dish, government type, climate, landlocked flag) — into:
+`scripts/generate-data.mjs` is a one-off build script; it doesn't run when the app runs. It
+merges several public npm datasets into the static reference data the app ships with:
 
-- `src/data/countries.generated.ts` — the 175 countries/territories the map and search use
-- `src/data/facts.generated.ts` — 2–4 facts per country, a mix of hand-curated facts for ~40
-  well-known countries and templated facts generated from the merged dataset
+- `world-atlas`: map shapes and ISO numeric codes. It uses the 10m set, which includes small
+  countries the 110m set leaves out.
+- `i18n-iso-countries`: ISO 3166-1 alpha-2 codes
+- `countries-list`: names, aliases, capitals and continents
+- `country-json`: population, area, national dish, government type, climate and landlocked flag
 
-Re-run it with `node scripts/generate-data.mjs` if you update those npm packages or want to
-hand-edit the curated facts in the script. See the script's comments for the ISO-code decisions
-made for Kosovo, Northern Cyprus and Somaliland (SPEC.md §10).
+It writes two files:
 
-`scripts/generate-map-assets.mjs` prepares the map's own static assets into `public/data/`:
+- `src/data/countries.generated.ts`: the 239 countries and territories that the map and search
+  use
+- `src/data/facts.generated.ts`: 2–4 facts per country. About 40 well-known countries have
+  hand-curated facts; the rest are generated from templates using the merged data.
 
-- `countries-50m.json` — the default country-border resolution (noticeably smoother than the
-  original 110m)
-- `countries-10m.json` — a higher-detail border set the map fetches lazily and swaps in once the
-  user zooms in past ~2.5×, for crisp close-up edges without penalising first load
-- `physical-features.json` — rivers and lakes (from Natural Earth via `sane-topojson`), decoded to
-  plain GeoJSON and coordinate-rounded to ~100m precision to keep the file small; rendered as a
-  decorative layer that fades in once zoomed in, so it doesn't clutter the world-view
+Don't edit those files by hand. Change the script and re-run `node scripts/generate-data.mjs`.
+The script's comments explain the decisions made for Kosovo, Northern Cyprus and Somaliland
+(SPEC.md §10). Map features with no ISO numeric code are matched by name, and the few that
+aren't countries stay visible on the map but can't be clicked.
 
-Re-run it with `node scripts/generate-map-assets.mjs` if you update `world-atlas` or
-`sane-topojson`.
+`scripts/generate-map-assets.mjs` copies the map's border data into `public/data/`:
+
+- `countries-50m.json`: the default resolution, loaded first
+- `countries-10m.json`: a higher-detail set, fetched once you zoom in past about 2.5×. Shapes in
+  it that look corrupt are skipped.
+
+Re-run it with `node scripts/generate-map-assets.mjs` if you update `world-atlas`.
 
 ## Development
 
 ```sh
 npm install
-npm run dev     # start the dev server
-npm run build   # type-check (vue-tsc) + production build
+npm run dev     # start the dev server (http://localhost:5173)
+npm run build   # type-check (vue-tsc) + production build into docs/
 ```
 
-`scripts/smoke-test*.mjs` are Playwright smoke tests: `smoke-test.mjs` and `smoke-test-2.mjs` cover
-search → add → fact → undo, map click add/remove, the accessible list-view fallback, and
-localStorage persistence; `smoke-test-zoom.mjs` covers the zoom controls; `smoke-test-detail.mjs`
-covers the 50m→10m detail upgrade and the rivers/lakes fade-in. Run `npm run dev` in one terminal,
-then `node scripts/smoke-test.mjs` (etc.) in another (requires the `playwright` devDependency,
-already installed).
+### Deployment
+
+The site is hosted on GitHub Pages from the committed `docs/` folder, at `/where-have-you-been/`
+(the production `base` in `vite.config.ts`). Run `npm run build` and commit `docs/` along with
+your source changes. `public/404.html` redirects deep links such as `/country/FR` and
+`/share/...` back into the single-page app.
+
+Firestore rules only take effect once deployed. `firebase.json` and `.firebaserc` are set up for
+the project, so you can either run `npx firebase-tools deploy --only firestore:rules` or paste
+`firestore.rules` into the Firebase console.
+
+### Smoke tests
+
+`scripts/smoke-test*.mjs` are Playwright smoke tests that run against the dev server:
+
+| Script | Covers |
+| --- | --- |
+| `smoke-test.mjs` | Search, adding a country, facts, Undo |
+| `smoke-test-2.mjs` | Map click add/remove, the list view fallback, `localStorage` persistence |
+| `smoke-test-select.mjs` | Map clicks select without adding; search picks add |
+| `smoke-test-clear.mjs` | Clicking the ocean clears the selection and closes the facts panel |
+| `smoke-test-zoom.mjs` | Zoom controls |
+| `smoke-test-detail.mjs` | The 50m → 10m detail upgrade |
+
+Run `npm run dev` in one terminal, then `node scripts/smoke-test.mjs` (etc.) in another. The
+tests print what they observe, with "(should be …)" hints and any console errors, rather than
+failing on assertions.

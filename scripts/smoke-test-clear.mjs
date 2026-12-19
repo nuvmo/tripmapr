@@ -19,7 +19,7 @@ async function clickCountryByName(name) {
   }, idx);
 }
 
-console.log('hint visible before any selection:', await page.locator('.sidebar__hint').count());
+console.log('panel open before any selection (should be 0):', await page.locator('.panel').count());
 
 await clickCountryByName('Canada');
 await page.waitForTimeout(150);
@@ -28,17 +28,17 @@ console.log('fact card visible after selecting Canada:', await page.locator('.fa
 // Click on open ocean (empty space within the svg, away from any landmass)
 const svgBox = await page.locator('svg.map-svg').boundingBox();
 await page.mouse.click(svgBox.x + svgBox.width * 0.5, svgBox.y + svgBox.height * 0.15);
-await page.waitForTimeout(150);
+await page.waitForTimeout(350); // panel has a 200ms close transition
 console.log('fact card visible after clicking empty ocean (should be 0):', await page.locator('.fact-card').count());
-console.log('hint visible again (should be 1):', await page.locator('.sidebar__hint').count());
+console.log('panel open after clicking empty ocean (should be 0):', await page.locator('.panel').count());
 
-// Select again, then click on the water area over a lake (pointer-events:none layer) to confirm it still clears
+// Select again, then click a different stretch of ocean to confirm it still clears
 await clickCountryByName('Brazil');
 await page.waitForTimeout(150);
 console.log('fact card visible after selecting Brazil:', await page.locator('.fact-card').count());
 
 await page.mouse.click(svgBox.x + svgBox.width * 0.05, svgBox.y + svgBox.height * 0.5);
-await page.waitForTimeout(150);
+await page.waitForTimeout(350);
 console.log('fact card visible after another ocean click (should be 0):', await page.locator('.fact-card').count());
 
 console.log('PAGE ERRORS:', errors);

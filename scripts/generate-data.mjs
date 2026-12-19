@@ -18,11 +18,11 @@ iso.registerLocale(en);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
-// Read straight from the npm package rather than public/data: the app's own map resolution
-// (50m/10m, see generate-map-assets.mjs) is a separate concern from this country/fact list,
-// and 110m has every feature either of those also has, which is all this script needs.
+// Read the 10m set: it has every feature the 50m/10m maps can draw (see
+// generate-map-assets.mjs). The 110m set omits small countries such as Malta and
+// Andorra, which would leave them unselectable on the map and missing from search.
 const topo = JSON.parse(
-  fs.readFileSync(path.join(root, 'node_modules/world-atlas/countries-110m.json'), 'utf-8'),
+  fs.readFileSync(path.join(root, 'node_modules/world-atlas/countries-10m.json'), 'utf-8'),
 );
 const features = topo.objects.countries.geometries;
 
@@ -108,7 +108,7 @@ function flagEmoji(alpha2) {
     .replace(/./g, (c) => String.fromCodePoint(c.codePointAt(0) + 127397));
 }
 
-// Three features in the 110m topojson have no ISO 3166-1 numeric code:
+// A few features in the topojson have no ISO 3166-1 numeric code:
 // N. Cyprus, Somaliland (not separately coded; folded into Cyprus/Somalia for v1),
 // and Kosovo (no ISO code assigned; many orgs use the provisional "XK").
 const SPECIAL_CODES = {
@@ -133,6 +133,12 @@ const SPECIAL_META = {
   },
 };
 
+// Map-shape key, matching topoKey() in WorldMap.vue. Features with no numeric id
+// (Kosovo, N. Cyprus, Somaliland, ...) are keyed by name so they can't collide.
+function topoKey(feature) {
+  return feature.id != null ? String(feature.id) : `name:${feature.properties.name}`;
+}
+
 const results = [];
 const skipped = [];
 
@@ -152,6 +158,11 @@ for (const feature of features) {
     continue;
   }
 
+  // Some minor territories share their parent's numeric code (e.g. Ashmore and
+  // Cartier Is. carries Australia's 036). One entry per country; the extra shape
+  // still maps to it via topoId.
+  if (results.some((r) => r.code === alpha2)) continue;
+
   const special = SPECIAL_META[alpha2];
   const meta = countriesList[alpha2];
 
@@ -169,7 +180,7 @@ for (const feature of features) {
 
   results.push({
     code: alpha2,
-    topoId: String(feature.id),
+    topoId: topoKey(feature),
     name,
     officialName: meta?.native && meta.native !== name ? meta.native : null,
     aliases,

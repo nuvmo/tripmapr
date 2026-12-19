@@ -2,6 +2,12 @@ import { chromium } from 'playwright';
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+
+// Visited count: the stats card's headline, or 0 while the first-visit welcome card shows.
+async function visitedCount() {
+  if (await page.locator('.welcome').count()) return '0';
+  return page.locator('.stats__count-value').innerText();
+}
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 
@@ -22,8 +28,8 @@ async function clickCountryByName(name) {
 // Clicking a country on the map should only select it, not mark it visited
 await clickCountryByName('Canada');
 await page.waitForTimeout(150);
-let stats = await page.locator('.stats').innerText();
-console.log('stats after clicking Canada on map (should still be 0):', stats.split('\n')[0]);
+let stats = await visitedCount();
+console.log('stats after clicking Canada on map (should still be 0):', stats);
 let toggleLabel = await page.locator('.fact-card__toggle').innerText();
 console.log('fact card toggle button label:', toggleLabel);
 const toastVisible = await page.locator('.toast').count();
@@ -32,8 +38,8 @@ console.log('toast shown after map click (should be 0):', toastVisible);
 // Explicitly marking visited via the fact card button should still work
 await page.locator('.fact-card__toggle').click();
 await page.waitForTimeout(150);
-stats = await page.locator('.stats').innerText();
-console.log('stats after explicit Mark as visited click:', stats.split('\n')[0]);
+stats = await visitedCount();
+console.log('stats after explicit Mark as visited click:', stats);
 toggleLabel = await page.locator('.fact-card__toggle').innerText();
 console.log('fact card toggle button label now:', toggleLabel);
 
@@ -42,8 +48,8 @@ await page.fill('#country-search', 'Brazil');
 await page.waitForSelector('.search__results .search__result');
 await page.locator('.search__results .search__result').first().click();
 await page.waitForTimeout(150);
-stats = await page.locator('.stats').innerText();
-console.log('stats after search-picking Brazil (should be 2):', stats.split('\n')[0]);
+stats = await visitedCount();
+console.log('stats after search-picking Brazil (should be 2):', stats);
 const toastAfterSearch = await page.locator('.toast').innerText().catch(() => null);
 console.log('toast after search pick:', toastAfterSearch);
 

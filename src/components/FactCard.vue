@@ -121,9 +121,10 @@ function shuffle() {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.25rem;
   border: 1px solid var(--color-accent);
-  background: transparent;
-  color: var(--color-accent-strong);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
   border-radius: 999px;
   padding: 0.4rem 0.9rem;
   cursor: pointer;
@@ -132,9 +133,22 @@ function shuffle() {
   font-weight: 600;
 }
 
+.fact-card__toggle:not(.fact-card__toggle--active):not(.fact-card__toggle--badge):hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* Already visited: a calmer, tinted state, since the primary action is done. */
 .fact-card__toggle--active {
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  color: var(--color-accent-strong);
+}
+
+.fact-card__toggle--active:not(.fact-card__toggle--badge):hover {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, transparent);
+  color: var(--color-warning);
 }
 
 .fact-card__toggle--badge {

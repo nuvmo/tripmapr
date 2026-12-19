@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { computeStats, type VisitedStats } from '../lib/stats';
@@ -7,35 +7,55 @@ import { countries, type Country } from '../data/countries.generated';
 import WorldMap from '../components/WorldMap.vue';
 import StatsPanel from '../components/StatsPanel.vue';
 import VisitedList from '../components/VisitedList.vue';
-import FactCard from '../components/FactCard.vue';
+import CountryPanel, { type PanelTab } from '../components/CountryPanel.vue';
+import SheetSidebar from '../components/SheetSidebar.vue';
 
-const props = defineProps<{ uid: string }>();
+const props = defineProps<{ uid: string; listId?: string }>();
 
 const byCode = new Map(countries.map((c) => [c.code, c] as const));
 
 const loading = ref(true);
 const notFound = ref(false);
 const displayName = ref<string | null>(null);
+const listName = ref<string | null>(null);
 const codes = ref<string[]>([]);
 const stats = ref<VisitedStats>(computeStats([]));
 const selectedCode = ref<string | null>(null);
 const selectedCountry = ref<Country | null>(null);
+const panelOpen = ref(false);
+const panelTab = ref<PanelTab>('facts');
+const sheetExpanded = ref(false);
+const mapRef = ref<InstanceType<typeof WorldMap> | null>(null);
+const mapAreaEl = ref<HTMLElement | null>(null);
+const visitedSet = computed(() => new Set(codes.value));
+const noFilter = new Set<string>();
 
 let unsubscribe: Unsubscribe | null = null;
 
-function selectCountry(code: string) {
+async function selectCountry(code: string, mode: 'focus' | 'reveal' = 'focus') {
   selectedCode.value = code;
   selectedCountry.value = byCode.get(code) ?? null;
+  panelTab.value = 'facts';
+  panelOpen.value = true;
+  sheetExpanded.value = false;
+  await nextTick();
+  setTimeout(() => {
+    const rects = [mapAreaEl.value?.querySelector('.panel'), document.querySelector('.sheet')]
+      .filter((el): el is Element => !!el)
+      .map((el) => el.getBoundingClientRect());
+    mapRef.value?.focusCountry(code, rects, mode === 'focus');
+  }, 260);
 }
 
 function clearSelection() {
   selectedCode.value = null;
   selectedCountry.value = null;
+  if (panelTab.value === 'facts') panelOpen.value = false;
 }
 
 onMounted(() => {
   unsubscribe = onSnapshot(
-    doc(db, 'shares', props.uid),
+    props.listId ? doc(db, 'shares', props.uid, 'lists', props.listId) : doc(db, 'shares', props.uid),
     (snap) => {
       loading.value = false;
       if (!snap.exists()) {
@@ -48,6 +68,7 @@ onMounted(() => {
       codes.value = entries.map((e) => e.code);
       stats.value = computeStats(codes.value);
       displayName.value = (data.displayName as string | null | undefined) ?? null;
+      listName.value = (data.listName as string | null | undefined) ?? null;
     },
     () => {
       loading.value = false;
@@ -64,11 +85,19 @@ onBeforeUnmount(() => {
 <template>
   <div class="share">
     <header class="share__header">
-      <h1>
-        <span v-if="displayName">{{ displayName }}'s</span>
-        <span v-else>Someone's</span>
-        visited countries
-      </h1>
+      <div class="share__title">
+        <template v-if="listName">
+          <h1>{{ listName }}</h1>
+          <p class="share__list-name">
+            {{ displayName ? `${displayName}'s visited countries` : 'Shared visited countries' }}
+          </p>
+        </template>
+        <h1 v-else>
+          <span v-if="displayName">{{ displayName }}'s</span>
+          <span v-else>Someone's</span>
+          visited countries
+        </h1>
+      </div>
       <router-link to="/" class="share__cta">Track your own trips</router-link>
     </header>
 
@@ -78,25 +107,33 @@ onBeforeUnmount(() => {
     </p>
 
     <div v-else class="share__body">
-      <aside class="share__sidebar">
+      <SheetSidebar v-model:expanded="sheetExpanded" label="Shared countries">
         <StatsPanel :stats="stats" />
-        <VisitedList :selected-code="selectedCode" :codes="codes" readonly @select="selectCountry" />
-        <FactCard
-          v-if="selectedCountry"
-          :country="selectedCountry"
-          readonly
-          :visited="codes.includes(selectedCountry.code)"
-        />
-        <p v-else class="share__hint">Click any country on the map to see facts about it.</p>
-      </aside>
+        <VisitedList :selected-code="selectedCode" :codes="codes" readonly @select="selectCountry($event)" />
+        <p class="share__hint">Click any country on the map to see facts about it.</p>
+      </SheetSidebar>
 
-      <main class="share__map">
+      <main
+        ref="mapAreaEl"
+        class="share__map has-country-panel"
+        :class="{ 'has-country-panel--open': panelOpen }"
+      >
         <WorldMap
+          ref="mapRef"
           :selected-code="selectedCode"
-          :continent-filter="new Set()"
-          :visited-codes="new Set(codes)"
-          @select="selectCountry"
+          :continent-filter="noFilter"
+          :visited-codes="visitedSet"
+          @select="selectCountry($event, 'reveal')"
           @clear="clearSelection"
+        />
+
+        <CountryPanel
+          v-model:open="panelOpen"
+          v-model:tab="panelTab"
+          :country="selectedCountry"
+          :codes="codes"
+          readonly
+          @select="selectCountry($event)"
         />
       </main>
     </div>
@@ -108,6 +145,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -117,14 +155,22 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 0.9rem;
-  padding: 0.9rem 1.5rem;
-  background: var(--color-surface);
+  min-height: 4.5rem;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--color-header-bg);
+  background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
 }
 
 .share__header h1 {
   margin: 0;
   font-size: 1.3rem;
+}
+
+.share__list-name {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
 
 .share__cta {
@@ -147,19 +193,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.share__sidebar {
-  width: 380px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-}
-
 .share__hint {
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 0.9rem;
 }
@@ -172,20 +207,24 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 760px) {
+  .share__header {
+    min-height: 3.5rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .share__header h1 {
+    font-size: 1.05rem;
+  }
+
   .share__body {
     flex-direction: column;
   }
 
-  .share__sidebar {
-    width: auto;
-    max-height: 45vh;
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-  }
-
+  /* Full-screen map; the sidebar is a bottom sheet (SheetSidebar). */
   .share__map {
     flex: 1;
     min-height: 0;
+    padding: 0.5rem 0.5rem calc(var(--drawer-peek) + 0.5rem);
   }
 }
 </style>
