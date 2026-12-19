@@ -5,10 +5,18 @@ we work together. Keep this file current when you change something it describes.
 
 ## What this is
 
-"Where have you been?" — a travel tracker. Search for or click countries you've visited, see
+**Tripmapr** ("where have you been?") — a travel tracker. Search for or click countries you've visited, see
 them fill in on a world map, get stats and fun facts per country. Vue 3 + Vite SPA, deployed
 to GitHub Pages; optional Google sign-in with Firestore sync, multiple lists and public
 read-only share links. `SPEC.md` is the original product spec.
+
+**Naming:** the product is **Tripmapr**, with the tagline "where have you been?" (lowercase,
+"you" emphasised). The repo is `nuvmo/tripmapr` (renamed from `where-have-you-been`), and the site is served
+at https://nuvmo.github.io/tripmapr/. The old name lives on in identifiers that must **not** be
+renamed:
+- the Firebase project `where-have-you-been-cfbf3`. A project ID can't change. Auth only cares
+  about the host `nuvmo.github.io`, which the repo rename didn't change.
+- the `wyb:` localStorage keys; renaming them would wipe signed-out users' lists
 
 `README.md` is the user-facing overview (features, data pipeline, deployment, smoke tests). Keep
 it in step with notable feature changes.
@@ -23,7 +31,7 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
 ```
 
 - `npm run build` writes to **`docs/`**, which is committed: GitHub Pages serves the site from
-  `docs/` at `/where-have-you-been/` (production base path, set in `vite.config.ts`). Rebuild
+  `docs/` at `/tripmapr/` (production base path, set in `vite.config.ts`). Rebuild
   after source changes so `docs/` stays in sync; old hashed bundles get deleted, which is expected.
 - `public/404.html` is the SPA redirect trick so deep links (`/country/FR`, `/share/...`) work on
   GitHub Pages; `index.html` restores the path before the router runs.

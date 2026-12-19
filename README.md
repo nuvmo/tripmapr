@@ -1,4 +1,6 @@
-# Where have you been?
+# Tripmapr
+
+*where have you been?*
 
 Search for countries you've travelled to, see them light up on a world map, and get a fun or
 humorous fact about each one. Built from `SPEC.md`.
@@ -72,7 +74,7 @@ npm run build   # type-check (vue-tsc) + production build into docs/
 
 ### Deployment
 
-The site is hosted on GitHub Pages from the committed `docs/` folder, at `/where-have-you-been/`
+The site is hosted on GitHub Pages from the committed `docs/` folder, at `/tripmapr/` (https://nuvmo.github.io/tripmapr/)
 (the production `base` in `vite.config.ts`). Run `npm run build` and commit `docs/` along with
 your source changes. `public/404.html` redirects deep links such as `/country/FR` and
 `/share/...` back into the single-page app.

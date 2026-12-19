@@ -9,8 +9,11 @@ authStore.listen();
 
 <template>
   <header class="app-header">
-    <router-link to="/" class="app-header__title-link">
-      <h1>Where have <em>you</em> been?</h1>
+    <router-link to="/" class="app-header__title-link" aria-label="Tripmapr home">
+      <h1 class="app-header__brand">
+        <span class="app-header__name">Trip<span class="app-header__name-accent">mapr</span></span>
+        <span class="app-header__tagline">where have <em>you</em> been?</span>
+      </h1>
     </router-link>
 
     <button
@@ -81,15 +84,37 @@ authStore.listen();
   text-decoration: none;
 }
 
-.app-header h1 {
+.app-header__brand {
   margin: 0;
-  font-size: 1.75rem;
-  text-align: center;
   padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
 }
 
-.app-header h1 em {
+.app-header__name {
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.app-header__name-accent {
+  color: var(--color-accent-strong);
+}
+
+.app-header__tagline {
+  margin-top: 0.3rem;
+  font-family: var(--font-body, inherit);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-text-muted);
+}
+
+.app-header__tagline em {
   font-style: italic;
+  font-weight: 700;
   color: var(--color-accent-strong);
 }
 
@@ -194,9 +219,17 @@ authStore.listen();
     padding: 0.5rem 5.4rem 0.5rem 3.4rem;
   }
 
-  .app-header h1 {
-    font-size: 1.1rem;
+  .app-header__brand {
     padding: 0;
+  }
+
+  .app-header__name {
+    font-size: 1.35rem;
+  }
+
+  .app-header__tagline {
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
   }
 
   .auth-button {
@@ -224,8 +257,12 @@ authStore.listen();
     padding: 0.5rem 5rem 0.5rem 3rem;
   }
 
-  .app-header h1 {
-    font-size: 0.95rem;
+  .app-header__name {
+    font-size: 1.15rem;
+  }
+
+  .app-header__tagline {
+    font-size: 0.65rem;
   }
 
   .auth-button {
