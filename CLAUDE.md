@@ -12,11 +12,10 @@ read-only share links. `SPEC.md` is the original product spec.
 
 **Naming:** the product is **Tripmapr**, with the tagline "where ya been?" (lowercase,
 "ya" emphasised). The repo is `nuvmo/tripmapr` (renamed from `where-have-you-been`), and the site is served
-at https://nuvmo.github.io/tripmapr/. The old name lives on in identifiers that must **not** be
-renamed:
-- the Firebase project `where-have-you-been-cfbf3`. A project ID can't change. Auth only cares
-  about the host `nuvmo.github.io`, which the repo rename didn't change.
-- the `wyb:` localStorage keys; renaming them would wipe signed-out users' lists
+at https://nuvmo.github.io/tripmapr/. The Firebase project is `tripmapr-98eb7`. It replaced
+the original `where-have-you-been-cfbf3`, and data in the old project wasn't migrated. The old
+name lives on only in the `wyb:` localStorage keys, which must **not** be renamed: that would
+wipe signed-out users' lists.
 
 `README.md` is the user-facing overview (features, data pipeline, deployment, smoke tests). Keep
 it in step with notable feature changes.
@@ -135,12 +134,17 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
 - **Echo suppression:** `lastPushedJson` per list, so the store ignores its own Firestore
   snapshots coming back.
 - **Rules:** `firestore.rules` changes do nothing until deployed.
-  - `firebase.json` and `.firebaserc` point at project `where-have-you-been-cfbf3`. There's no
+  - `firebase.json` and `.firebaserc` point at project `tripmapr-98eb7`. There's no
     Firebase CLI installed, so the user deploys via the console or
     `npx firebase-tools deploy --only firestore:rules` (needs their login).
-  - To check whether rules are live without auth, request a non-existent public doc, e.g.
-    `GET https://firestore.googleapis.com/v1/projects/where-have-you-been-cfbf3/databases/(default)/documents/shares/probe/lists/probe`.
-    404 means the new rules are live; 403 means old rules.
+  - To check whether rules are live without auth, make two unauthenticated GETs against
+    `https://firestore.googleapis.com/v1/projects/tripmapr-98eb7/databases/(default)/documents/...`:
+    - `shares/probe/lists/probe` should return 404 (public read allowed).
+    - `visited/probe` should return 403 (private).
+    If both return 404, the project is on the console's open "test mode" rules instead.
+  - Sign-in setup is visible via the public endpoint
+    `identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey>`, which lists the authorised
+    domains. To check a provider is enabled, POST `accounts:createAuthUri` with its `providerId`.
 - **Errors:** sync failures set `visited.syncError`, which the sidebar shows. Don't let Firestore
   promises go uncaught in click handlers.
 

@@ -5,12 +5,12 @@ import { getFirestore } from 'firebase/firestore';
 // Public web app config (not secret: protected by Firestore security rules
 // and the Auth provider config, not by hiding these values).
 const firebaseConfig = {
-  apiKey: 'AIzaSyD1S7DnE09dO5jeoaK0AZGjl3nXVpgZAZE',
-  authDomain: 'where-have-you-been-cfbf3.firebaseapp.com',
-  projectId: 'where-have-you-been-cfbf3',
-  storageBucket: 'where-have-you-been-cfbf3.firebasestorage.app',
-  messagingSenderId: '295752789325',
-  appId: '1:295752789325:web:89f2bdf3b8e7b646171b04',
+  apiKey: "AIzaSyAWW3GYdaI0lXvHUTWc68bNz_jp8U_MjAE",
+  authDomain: "tripmapr-98eb7.firebaseapp.com",
+  projectId: "tripmapr-98eb7",
+  storageBucket: "tripmapr-98eb7.firebasestorage.app",
+  messagingSenderId: "704476302337",
+  appId: "1:704476302337:web:f4a215498b0033b6310400"
 };
 
 const app = initializeApp(firebaseConfig);

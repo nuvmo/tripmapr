@@ -34,20 +34,15 @@ const groups = computed(() =>
   })).filter((g) => g.countries.length),
 );
 
-// Small lists start expanded; long ones start collapsed to just the continent
-// headers. Once someone toggles a group, their choice sticks.
-const AUTO_EXPAND_LIMIT = 20;
-const openGroups = ref<Set<string> | null>(null);
+// Continent groups start collapsed, showing just the headers and counts; tap one to open it.
+const openGroups = ref<Set<string>>(new Set());
 
 function isOpen(code: string) {
-  if (openGroups.value) return openGroups.value.has(code);
-  return visitedCountries.value.length <= AUTO_EXPAND_LIMIT;
+  return openGroups.value.has(code);
 }
 
 function toggleGroup(code: string) {
-  const next = new Set(
-    openGroups.value ?? (visitedCountries.value.length <= AUTO_EXPAND_LIMIT ? groups.value.map((g) => g.code) : []),
-  );
+  const next = new Set(openGroups.value);
   if (next.has(code)) next.delete(code);
   else next.add(code);
   openGroups.value = next;
