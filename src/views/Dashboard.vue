@@ -13,10 +13,12 @@ import { MAIN_LIST_ID, useVisitedStore } from '../stores/visited';
 import { useAuthStore } from '../stores/auth';
 import { countries, type Country } from '../data/countries.generated';
 import { CONTINENT_ORDER, continentName } from '../lib/continents';
+import { usePageTitle } from '../lib/pageTitle';
 
 const visited = useVisitedStore();
 const authStore = useAuthStore();
 const router = useRouter();
+usePageTitle(() => null);
 
 const shareUrl = computed(() => {
   if (!visited.syncedUid) return '';

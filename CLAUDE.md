@@ -27,6 +27,7 @@ npm run dev      # Vite dev server at http://localhost:5173 (base path "/")
 npm run build    # vue-tsc type-check + production build into docs/
 node scripts/generate-data.mjs        # regenerate src/data/*.generated.ts
 node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into public/data/
+node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link preview, logos)
 ```
 
 - `npm run build` writes to **`docs/`**, which is committed: GitHub Pages serves the site from
@@ -63,6 +64,7 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
     the same styling (see UI conventions).
   - `BrandMark.vue`: the Tripmapr wordmark and tagline, linking home (`tag="h1"` in `AppHeader`;
     a `<div>` in the share header, where the list name is the `<h1>`)
+  - `PinMark.vue`: the map pin that dots the "i" in the wordmark; also the app icon
   - `ThemeToggle.vue`: the light/dark switch, used in `AppHeader` and the share page header
   - `SheetSidebar.vue`: the left sidebar on desktop; on phones (≤760px) a bottom sheet with a
     collapsed "peek" of height `--drawer-peek`
@@ -81,6 +83,9 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
 - `src/lib/`
   - `mapData.ts`: cached feature loader, `topoKey`, `largestPolygon` (used by `LocatorMap`)
   - `continents.ts`: names and display order
+  - `storage.ts`: localStorage key names
+  - `pageTitle.ts`: `usePageTitle()`, which sets the browser tab title to "<title> · Tripmapr"
+    and is KeepAlive-safe
   - `stats.ts`, `search.ts`, `icons.ts`, `firebase.ts`
 - `src/data/*.generated.ts`: **generated, don't hand-edit** (change `scripts/generate-data.mjs`
   and re-run).
@@ -194,6 +199,38 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   (`tripmapr:theme` in `localStorage`) wins. The default and the key are used in two places that
   must agree: the pre-paint script in `index.html` and `src/stores/theme.ts`, which takes the key
   from `STORAGE_KEYS`.
+
+## Brand
+
+- **Wordmark:** "Tr**ı**pmapr" in Space Grotesk 700. The "i" is a **pushpin**: the font's
+  dotless `ı` is the needle, and `PinMark` adds the rest of the needle plus a round head (0.24em
+  across, top at 0.76em, clearing x-height). The "i" has 0.02em of extra side spacing so the
+  head clears the "r". The user rejected an earlier teardrop map-pin dot as looking off, and the
+  current geometry was picked from rendered variants.
+  - The pin's head is **red** (`--color-pin`: `#ff5a52` on dark, `#d63c3c` on light), like a
+    classic pushpin. The needle keeps the letter's green. The icon uses the same red head over a
+    green needle.
+  - Colours: "Trip" in `--color-accent-strong`, "mapr" in `--color-text`. The user chose this
+    split, reversed from the earlier "mapr" accent.
+  - Tagline: "where *ya* been?" in Plus Jakarta Sans, right-aligned under the name, with a
+    **real** italic. `main.ts` imports `wght-italic.css`; without it the browser fakes the slant.
+  - Screen readers get "Tripmapr: where ya been?"; the drawn letters are `aria-hidden`.
+- **Phones:** the tagline is 12px on phones and hidden below 360px wide. Tracking loosens to
+  -0.015em on phones.
+- **Light backgrounds:** the logo works there automatically, because the colours are theme tokens
+  and the light accent is the dark green.
+- **Assets:**
+  - `public/favicon.svg` is hand-written. It draws a **bolder** version of the pushpin (bigger
+    head, needle point) on a `#141a20` tile, because the wordmark's thin proportions vanish at
+    16px. Its pin must match `ICON_PIN` in the generator script.
+  - `public/brand/*.png` (apple-touch-icon, og-image 1200×630, logo-dark/light) are generated
+    by `scripts/generate-brand-assets.mjs`. Re-run it after any logo change.
+- **Link previews:** `index.html` **and** `public/404.html` carry Open Graph and Twitter tags with
+  absolute `https://nuvmo.github.io/tripmapr/...` URLs. `404.html` needs them because Pages
+  serves it, with HTTP 404, for direct share links. Some link unfurlers skip 404 responses, and
+  crawlers don't run JS, so previews are always the generic card, never per-list.
+- **Tab titles:** pages use `usePageTitle()`: "Japan · Tripmapr", "<list name> · Tripmapr",
+  otherwise "Tripmapr — where ya been?".
 
 ## How we work (user preferences)
 

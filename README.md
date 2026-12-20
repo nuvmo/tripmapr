@@ -64,6 +64,15 @@ aren't countries stay visible on the map but can't be clicked.
 
 Re-run it with `node scripts/generate-map-assets.mjs` if you update `world-atlas`.
 
+`scripts/generate-brand-assets.mjs` renders the brand images in `public/brand/` with Playwright
+and the app's own fonts:
+
+- `apple-touch-icon.png`: the home-screen icon
+- `og-image.png`: the link-preview card
+- `logo-dark.png` and `logo-light.png`: the logo for dark and light backgrounds
+
+Re-run it after changing the logo. The favicon, `public/favicon.svg`, is hand-written.
+
 ## Development
 
 ```sh

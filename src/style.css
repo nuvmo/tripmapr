@@ -30,6 +30,8 @@
   --color-accent-hover: #188066;
   --color-accent-strong: #0f5c49;
   --color-accent-contrast: #ffffff;
+  /* The red pushpin head in the Tripmapr logo and icon. */
+  --color-pin: #d63c3c;
 
   --color-warning: #b3541e;
 
@@ -69,6 +71,7 @@
   --color-accent-hover: #26b891;
   --color-accent-strong: #7fe8cc;
   --color-accent-contrast: #0b2420;
+  --color-pin: #ff5a52;
 
   --color-warning: #e2874f;
 }

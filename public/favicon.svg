@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tripmapr app icon: the wordmark's pushpin "i" (round head on a stem), drawn bolder
+       and with a needle point so it reads at 16px. Same shape as ICON_PIN in
+       scripts/generate-brand-assets.mjs. Keep them in sync. -->
+  <rect width="64" height="64" rx="14" fill="#141a20"/>
+  <path fill="#7fe8cc" d="M28.25 22h7.5v24.5L32 54l-3.75-7.5Z"/>
+  <circle fill="#ff5a52" cx="32" cy="22" r="11.5"/>
+</svg>

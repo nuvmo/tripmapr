@@ -11,6 +11,7 @@ import CountryPanel, { type PanelTab } from '../components/CountryPanel.vue';
 import SheetSidebar from '../components/SheetSidebar.vue';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import BrandMark from '../components/BrandMark.vue';
+import { usePageTitle } from '../lib/pageTitle';
 
 const props = defineProps<{ uid: string; listId?: string }>();
 
@@ -31,6 +32,11 @@ const mapRef = ref<InstanceType<typeof WorldMap> | null>(null);
 const mapAreaEl = ref<HTMLElement | null>(null);
 const visitedSet = computed(() => new Set(codes.value));
 const noFilter = new Set<string>();
+usePageTitle(() => {
+  if (loading.value || notFound.value) return null;
+  if (listName.value) return listName.value;
+  return displayName.value ? `${displayName.value}'s visited countries` : 'Shared visited countries';
+});
 
 let unsubscribe: Unsubscribe | null = null;
 

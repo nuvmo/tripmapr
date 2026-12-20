@@ -7,6 +7,7 @@ import { countries } from '../data/countries.generated';
 import { factsByCountry } from '../data/facts.generated';
 import { useVisitedStore } from '../stores/visited';
 import { continentName } from '../lib/continents';
+import { usePageTitle } from '../lib/pageTitle';
 
 const props = defineProps<{ code: string }>();
 const router = useRouter();
@@ -15,6 +16,7 @@ const visited = useVisitedStore();
 const country = computed(() => countries.find((c) => c.code === props.code.toUpperCase()));
 const facts = computed(() => factsByCountry[props.code.toUpperCase()] ?? []);
 const isVisited = computed(() => !!country.value && visited.isVisited(country.value.code));
+usePageTitle(() => country.value?.name);
 
 // Return to wherever we came from (the dashboard or a share page) so its kept-alive
 // state is restored; fall back to the dashboard when opened directly via a link.
