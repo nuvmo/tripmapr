@@ -41,6 +41,22 @@ function isOpen(code: string) {
   return openGroups.value.has(code);
 }
 
+// When the user adds a country, open its continent so they can see it land. Hooked
+// to the store's add action (search, facts panel, country list, undoing a removal),
+// not to the entries themselves, so loading, cloud sync and switching lists don't
+// burst groups open. Not on share pages, which show someone else's fixed list.
+if (!props.codes) {
+  visited.$onAction(({ name, args, after }) => {
+    if (name !== 'add') return;
+    after(() => {
+      const continent = byCode.get(args[0] as string)?.continent;
+      if (continent && !openGroups.value.has(continent)) {
+        openGroups.value = new Set(openGroups.value).add(continent);
+      }
+    });
+  });
+}
+
 function toggleGroup(code: string) {
   const next = new Set(openGroups.value);
   if (next.has(code)) next.delete(code);

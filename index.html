@@ -12,7 +12,8 @@
         // Keep in sync with loadInitialTheme() in src/stores/theme.ts.
         var stored = null;
         try {
-          stored = localStorage.getItem('wyb:theme');
+          // Keep the key in sync with STORAGE_KEYS.theme in src/lib/storage.ts.
+          stored = localStorage.getItem('tripmapr:theme');
         } catch (e) {}
         var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
         document.documentElement.setAttribute('data-theme', theme);

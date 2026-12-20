@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
+import { STORAGE_KEYS } from '../lib/storage';
 
-const STORAGE_KEY = 'wyb:theme';
+const STORAGE_KEY = STORAGE_KEYS.theme;
 type Theme = 'light' | 'dark';
 
 // Dark by default; a theme the user picked with the toggle wins.

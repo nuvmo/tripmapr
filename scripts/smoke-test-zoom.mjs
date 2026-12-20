@@ -7,7 +7,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
 await page.waitForSelector('svg.map-svg path.country-shape');
-await page.screenshot({ path: '/tmp/wyb-zoom-0.png' });
+await page.screenshot({ path: '/tmp/tripmapr-zoom-0.png' });
 
 function transformOf() {
   return page.evaluate(() => document.querySelector('.map-svg g')?.getAttribute('transform'));
@@ -21,7 +21,7 @@ for (let i = 0; i < 3; i++) {
   await page.waitForTimeout(250);
 }
 console.log('after 3x zoom in:', await transformOf());
-await page.screenshot({ path: '/tmp/wyb-zoom-1.png' });
+await page.screenshot({ path: '/tmp/tripmapr-zoom-1.png' });
 
 // Country click still works while zoomed
 const idx = await page.evaluate(() => {
@@ -45,7 +45,7 @@ console.log('after 1x zoom out:', await transformOf());
 await page.locator('.map-zoom__btn[aria-label="Reset zoom"]').click();
 await page.waitForTimeout(250);
 console.log('after reset:', await transformOf());
-await page.screenshot({ path: '/tmp/wyb-zoom-2.png' });
+await page.screenshot({ path: '/tmp/tripmapr-zoom-2.png' });
 
 // Reset button should now be disabled at identity scale
 const resetDisabled = await page.locator('.map-zoom__btn[aria-label="Reset zoom"]').isDisabled();

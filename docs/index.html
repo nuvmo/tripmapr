@@ -12,7 +12,8 @@
         // Keep in sync with loadInitialTheme() in src/stores/theme.ts.
         var stored = null;
         try {
-          stored = localStorage.getItem('wyb:theme');
+          // Keep the key in sync with STORAGE_KEYS.theme in src/lib/storage.ts.
+          stored = localStorage.getItem('tripmapr:theme');
         } catch (e) {}
         var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
         document.documentElement.setAttribute('data-theme', theme);
@@ -37,8 +38,8 @@
         }
       })(window.location);
     </script>
-    <script type="module" crossorigin src="/tripmapr/assets/index-D15pP1wz.js"></script>
-    <link rel="stylesheet" crossorigin href="/tripmapr/assets/index-CbYgjKbR.css">
+    <script type="module" crossorigin src="/tripmapr/assets/index-D0P7VkCL.js"></script>
+    <link rel="stylesheet" crossorigin href="/tripmapr/assets/index-DsrlNBBA.css">
   </head>
   <body>
     <div id="app"></div>

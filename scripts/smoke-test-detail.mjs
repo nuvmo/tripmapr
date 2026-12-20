@@ -8,7 +8,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
 await page.waitForSelector('svg.map-svg path.country-shape');
-await page.screenshot({ path: '/tmp/wyb-detail-0-default.png' });
+await page.screenshot({ path: '/tmp/tripmapr-detail-0-default.png' });
 
 const shapeCount = await page.locator('svg.map-svg path.country-shape').count();
 console.log('shapes at 50m default:', shapeCount);
@@ -19,7 +19,7 @@ for (let i = 0; i < 4; i++) {
   await page.waitForTimeout(300);
 }
 await page.waitForTimeout(500); // let the 10m fetch complete
-await page.screenshot({ path: '/tmp/wyb-detail-1-zoomed.png' });
+await page.screenshot({ path: '/tmp/tripmapr-detail-1-zoomed.png' });
 
 const shapeCountZoomed = await page.locator('svg.map-svg path.country-shape').count();
 console.log('shapes after zooming in (should be 10m, more features):', shapeCountZoomed);

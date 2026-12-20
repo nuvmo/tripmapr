@@ -10,6 +10,7 @@ import VisitedList from '../components/VisitedList.vue';
 import CountryPanel, { type PanelTab } from '../components/CountryPanel.vue';
 import SheetSidebar from '../components/SheetSidebar.vue';
 import ThemeToggle from '../components/ThemeToggle.vue';
+import BrandMark from '../components/BrandMark.vue';
 
 const props = defineProps<{ uid: string; listId?: string }>();
 
@@ -86,6 +87,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="share">
     <header class="share__header always-dark">
+      <BrandMark class="share__brand" />
       <div class="share__title">
         <template v-if="listName">
           <h1>{{ listName }}</h1>
@@ -158,10 +160,12 @@ onBeforeUnmount(() => {
 
 .share__header {
   flex-shrink: 0;
-  display: flex;
+  /* Title | brand (centred, as in the main header) | link + toggle. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: 'title brand actions';
   align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
+  gap: 1rem;
   min-height: 4.5rem;
   padding: 0.75rem 1.5rem;
   background-color: var(--color-header-bg);
@@ -169,15 +173,30 @@ onBeforeUnmount(() => {
   border-bottom: 1px solid var(--color-border);
 }
 
+.share__brand {
+  grid-area: brand;
+}
+
+.share__title {
+  grid-area: title;
+  min-width: 0;
+}
+
 .share__header h1 {
   margin: 0;
   font-size: 1.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .share__list-name {
   margin: 0.15rem 0 0;
   font-size: 0.9rem;
   color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .share__cta-short {
@@ -185,7 +204,8 @@ onBeforeUnmount(() => {
 }
 
 .share__actions {
-  flex-shrink: 0;
+  grid-area: actions;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -225,17 +245,45 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 760px) {
+  /* Two rows on phones: brand (centred) + toggle, then the list title + link. */
   .share__header {
     min-height: 3.5rem;
-    padding: 0.5rem 1rem;
-  }
-
-  .share__header h1 {
-    font-size: 1.05rem;
+    padding: 0.5rem 1rem 0.65rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      '. brand toggle'
+      'title title cta';
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
   }
 
   .share__actions {
-    gap: 0.75rem;
+    display: contents;
+  }
+
+  .share__actions > .share__cta {
+    grid-area: cta;
+    justify-self: end;
+  }
+
+  .share__actions > :last-child {
+    grid-area: toggle;
+    justify-self: end;
+  }
+
+  /* Phones have less width: let a long list name wrap to two lines before truncating. */
+  .share__header h1 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .share__list-name {
+    font-size: 0.8rem;
   }
 
   .share__cta-long {

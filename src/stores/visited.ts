@@ -12,9 +12,10 @@ import {
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { computeStats } from '../lib/stats';
+import { STORAGE_KEYS } from '../lib/storage';
 
-const STORAGE_KEY = 'wyb:visited';
-const ACTIVE_LIST_KEY = 'wyb:activeList';
+const STORAGE_KEY = STORAGE_KEYS.visited;
+const ACTIVE_LIST_KEY = STORAGE_KEYS.activeList;
 
 /**
  * The user's original/default list. It lives at `visited/{uid}` (and is shared

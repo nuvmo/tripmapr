@@ -12,10 +12,10 @@ read-only share links. `SPEC.md` is the original product spec.
 
 **Naming:** the product is **Tripmapr**, with the tagline "where ya been?" (lowercase,
 "ya" emphasised). The repo is `nuvmo/tripmapr` (renamed from `where-have-you-been`), and the site is served
-at https://nuvmo.github.io/tripmapr/. The Firebase project is `tripmapr-98eb7`. It replaced
-the original `where-have-you-been-cfbf3`, and data in the old project wasn't migrated. The old
-name lives on only in the `wyb:` localStorage keys, which must **not** be renamed: that would
-wipe signed-out users' lists.
+at https://nuvmo.github.io/tripmapr/. The Firebase project has also changed: it's now
+**`tripmapr-98eb7`** (see the Firebase section). localStorage keys use the `tripmapr:` prefix
+and are defined in `src/lib/storage.ts`. They replaced the old `wyb:` keys on 2026-12-20, and by
+the user's choice there was no migration, so values stored under the old keys were dropped.
 
 `README.md` is the user-facing overview (features, data pipeline, deployment, smoke tests). Keep
 it in step with notable feature changes.
@@ -58,22 +58,28 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   - `CountryDetail.vue` (`/country/:code`): full details with a `LocatorMap` globe
   - `ShareView.vue` (`/share/:uid/:listId?`): read-only shared list
 - `src/components/`
-  - `AppHeader.vue`: mesh-gradient header with sign-in and theme toggle (dashboard and detail page;
-    ShareView has its own header with the same gradient)
+  - `AppHeader.vue`: the always-dark mesh-gradient header (dashboard and detail page): sign-in on
+    the left, `BrandMark` centred, `ThemeToggle` on the right. ShareView has its own header with
+    the same styling (see UI conventions).
+  - `BrandMark.vue`: the Tripmapr wordmark and tagline, linking home (`tag="h1"` in `AppHeader`;
+    a `<div>` in the share header, where the list name is the `<h1>`)
   - `ThemeToggle.vue`: the light/dark switch, used in `AppHeader` and the share page header
   - `SheetSidebar.vue`: the left sidebar on desktop; on phones (≤760px) a bottom sheet with a
     collapsed "peek" of height `--drawer-peek`
   - `WorldMap.vue`: the SVG map. Exposes `focusCountry(code, obstructionRects, zoom)`
   - `CountryPanel.vue`: overlay panel on the map's right with Facts / All countries tabs, plus
     the "All countries" launcher button; a bottom sheet on phones
-  - `FactCard`, `CountryListView`, `VisitedList` (grouped by continent, collapsible),
-    `StatsPanel`, `SearchBox`, `ListSwitcher`, `LocatorMap`
+  - `VisitedList.vue`: visited countries grouped by continent. Groups start **collapsed**. Adding
+    a country opens its continent's group, via `visited.$onAction('add')`: search, "Mark as
+    visited", the All countries list, and Undo. It's deliberately hooked to the action, not to
+    the entries, so loading, cloud sync and switching lists don't open groups.
+  - `FactCard`, `CountryListView`, `StatsPanel`, `SearchBox`, `ListSwitcher`, `LocatorMap`
 - `src/stores/`
   - `visited.ts`: lists, entries, Firestore sync and sharing
   - `auth.ts`
   - `theme.ts`: sets `data-theme` on `<html>`
 - `src/lib/`
-  - `mapData.ts`: cached feature loader, `topoKey`, `largestPolygon`
+  - `mapData.ts`: cached feature loader, `topoKey`, `largestPolygon` (used by `LocatorMap`)
   - `continents.ts`: names and display order
   - `stats.ts`, `search.ts`, `icons.ts`, `firebase.ts`
 - `src/data/*.generated.ts`: **generated, don't hand-edit** (change `scripts/generate-data.mjs`
@@ -117,20 +123,28 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   shape itself got half-covered by neighbours drawn later.
 - **Map coordinates.** Zoom transforms are in viewBox units (960×500). `focusCountry` converts
   screen rects of overlays (the panel, phone sheets) into viewBox space to centre the country in
-  the visible area. It fits the **largest polygon**, so France fits mainland France, not French
-  Guiana.
+  the visible area. It frames the area from `focusBounds()` (above) and caps fly-to zoom at 64×.
 
 ## Firebase / Firestore
 
+- **Project:** `tripmapr-98eb7`, set in `src/lib/firebase.ts` and `.firebaserc`. The user
+  changed it on 2026-12-20 from the original `where-have-you-been-cfbf3`, editing the config
+  themselves.
+  - **Old data:** nothing was migrated from the old project. Earlier cloud lists and share links
+    don't exist in the new one. A migration would need the user's admin credentials for both
+    projects.
+  - **Verified setup:** Firestore created, our rules deployed, Google sign-in enabled, and
+    `nuvmo.github.io` an authorised domain. Re-check with the probes below if sign-in or sync
+    breaks.
 - **Data model:**
   - Main list at `visited/{uid}` as `{entries, name}`.
   - Extra lists at `visited/{uid}/lists/{listId}` as `{name, entries, createdAt}`.
   - Public shares at `shares/{uid}` for the main list and `shares/{uid}/lists/{listId}` for the
     others, as `{entries, displayName, listName}`.
-  - The main list ID is `'main'` (`MAIN_LIST_ID`). It keeps the original paths so old data and
-    share links still work.
-- **Signed out:** only the main list, from `localStorage` (`wyb:visited`). It's merged into the
-  cloud copy on sign-in. The active list ID is stored in `wyb:activeList`.
+  - The main list ID is `'main'` (`MAIN_LIST_ID`). It uses the original pre-multi-list paths;
+    keep that layout.
+- **Signed out:** only the main list, from `localStorage` (`tripmapr:visited`). It's merged into the
+  cloud copy on sign-in. The active list ID is stored in `tripmapr:activeList`.
 - **Echo suppression:** `lastPushedJson` per list, so the store ignores its own Firestore
   snapshots coming back.
 - **Rules:** `firestore.rules` changes do nothing until deployed.
@@ -172,9 +186,14 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   **always dark**, whatever theme is selected: it has the `.always-dark` class (AppHeader and
   ShareView's header), which reuses the dark theme's values from the `[data-theme='dark']` block
   in `style.css`. Everything else follows the user's theme.
+- **Share page header.** On desktop it's a three-column grid: list name on the left (the `<h1>`,
+  truncated), `BrandMark` centred, and "Track your own trips" + `ThemeToggle` on the right. On
+  phones it's two rows: brand centred with the toggle, then the list name (wraps to 2 lines) and
+  "Try Tripmapr".
 - **Dark is the default theme**, regardless of the OS setting. A theme picked with the toggle
-  (`wyb:theme` in `localStorage`) wins. The default is set in two places that must agree: the
-  pre-paint script in `index.html` and `loadInitialTheme()` in `src/stores/theme.ts`.
+  (`tripmapr:theme` in `localStorage`) wins. The default and the key are used in two places that
+  must agree: the pre-paint script in `index.html` and `src/stores/theme.ts`, which takes the key
+  from `STORAGE_KEYS`.
 
 ## How we work (user preferences)
 
@@ -184,14 +203,28 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   - Cover desktop (1440 and 1024), phone (390–400px), and light and dark themes.
   - The scratchpad is outside the repo, so import Playwright by absolute path:
     `<repo root>/node_modules/playwright/index.mjs`.
+  - Start the dev server with its output going to a log, and wait for Vite's `ready` line before
+    running scripts. Polling with curl can pass too early.
+  - **Share pages** need a real shared list, so test them by injecting state:
+    `document.querySelector('.share').__vueParentComponent.setupState` (set `loading`,
+    `notFound`, `listName`, `displayName`, `codes`). The stats and map won't reflect injected
+    codes. The Firestore listener keeps the network busy, so use `waitUntil: 'load'`, not
+    `networkidle`. `/share/<anything>` shows the "not found" state with the real header.
 - **Testing signed-in UI.** Google sign-in can't be automated. Fake it in Playwright through Pinia:
   `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('auth'|'visited')`
   (set `auth.user`, call `visited.add(...)`). Say clearly in the report that real Firestore
   wasn't exercised.
 - **Checks before reporting.** Run `npm run build` (type-check) and all smoke tests. Update a
   smoke test when a UI change intentionally breaks its selectors, and say so in the report.
-- **Git.** Don't commit or push unless asked; the user reviews first. Commits so far bundle the
-  rebuilt `docs/` with the source change.
+- **Git.** Don't commit or push unless asked; the user reviews first. Commits bundle the rebuilt
+  `docs/` with the source change.
+  - **"Build and commit"** means build and commit only, no push. **"Ship"** means commit, push,
+    and then confirm the live site: poll https://nuvmo.github.io/tripmapr/ until it serves the
+    new `index-*.js` hash, then run a Playwright check against the live URL. A 404 on a direct
+    deep-link load is expected, because Pages serves `404.html`, which redirects.
+  - The user sometimes edits files in parallel (e.g. they switched the Firebase config) and
+    sometimes pushes themselves. Before committing, check `git status`/`git diff` for changes you
+    didn't make. Call them out rather than silently sweeping them into your commit message.
 - **Reports.** Keep them concise: what changed, how it was verified, what wasn't verified, and
   any trade-offs or follow-ups as options rather than doing them unasked.
 - **Bugs.** When the user reports one, find the root cause and check for the same class of bug
@@ -199,3 +232,14 @@ node scripts/generate-map-assets.mjs  # copy world-atlas 50m/10m TopoJSON into p
   sharing one key, and auditing all the dots also found Australia's stray one.
 - **Design requests are often iterative** ("try another one"). Change one thing, show it, and
   offer to adjust.
+
+## Deferred / open
+
+- **More sign-in methods** (email link, email + password, GitHub, Microsoft…): the user
+  started this and then set it aside. Ask which ones they want before building; each needs
+  enabling in the Firebase console, and the OAuth ones need provider apps.
+- **Old links:** `nuvmo.github.io/where-have-you-been/...` URLs from before the repo rename
+  404. A tiny `where-have-you-been` repo that redirects to `/tripmapr/` would fix that, if
+  wanted.
+- **Data migration** from `where-have-you-been-cfbf3` to `tripmapr-98eb7`, if the user wants old
+  cloud lists and shares back. They would run a script with their credentials.

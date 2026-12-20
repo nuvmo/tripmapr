@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ThemeToggle from './ThemeToggle.vue';
+import BrandMark from './BrandMark.vue';
 import { useAuthStore } from '../stores/auth';
 
 const authStore = useAuthStore();
@@ -8,12 +9,7 @@ authStore.listen();
 
 <template>
   <header class="app-header always-dark">
-    <router-link to="/" class="app-header__title-link" aria-label="Tripmapr home">
-      <h1 class="app-header__brand">
-        <span class="app-header__name">Trip<span class="app-header__name-accent">mapr</span></span>
-        <span class="app-header__tagline">where <em>ya</em> been?</span>
-      </h1>
-    </router-link>
+    <BrandMark tag="h1" />
 
     <button
       v-if="!authStore.isSignedIn"
@@ -58,48 +54,6 @@ authStore.listen();
   background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
   z-index: 10;
-}
-
-.app-header__title-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.app-header__brand {
-  margin: 0;
-  padding: 0 1rem;
-  display: flex;
-  flex-direction: column;
-  /* The tagline lines up with the right edge of the name; the pair stays centred. */
-  align-items: flex-end;
-  line-height: 1;
-}
-
-.app-header__name {
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.app-header__name-accent {
-  color: var(--color-accent-strong);
-}
-
-.app-header__tagline {
-  margin-top: 0.3rem;
-  font-family: var(--font-body, inherit);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: var(--color-text-muted);
-}
-
-.app-header__tagline em {
-  font-style: italic;
-  font-weight: 700;
-  color: var(--color-accent-strong);
-  /* The italic leans into the following space; give it a little back. */
-  margin-right: 0.12em;
 }
 
 .auth-button {
@@ -149,19 +103,6 @@ authStore.listen();
     padding: 0.5rem 5.4rem 0.5rem 3.4rem;
   }
 
-  .app-header__brand {
-    padding: 0;
-  }
-
-  .app-header__name {
-    font-size: 1.35rem;
-  }
-
-  .app-header__tagline {
-    margin-top: 0.15rem;
-    font-size: 0.7rem;
-  }
-
   .auth-button {
     left: 1rem;
     padding: 0.4rem;
@@ -185,14 +126,6 @@ authStore.listen();
 @media (max-width: 340px) {
   .app-header {
     padding: 0.5rem 5rem 0.5rem 3rem;
-  }
-
-  .app-header__name {
-    font-size: 1.15rem;
-  }
-
-  .app-header__tagline {
-    font-size: 0.65rem;
   }
 
   .auth-button {
