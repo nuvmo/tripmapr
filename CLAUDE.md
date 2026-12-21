@@ -62,6 +62,7 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
 - `src/views/`
   - `Dashboard.vue` (`/`): sidebar + map + overlay panel, toasts, sharing, welcome card
   - `CountryDetail.vue` (`/country/:code`): full details with a `LocatorMap` globe
+  - Any other path redirects to `/` (catch-all route in `src/router/index.ts`)
   - `ShareView.vue`: read-only shared list at **`/?share=<uid>&list=<listId>`** (`list` is
     omitted for the main list). `App.vue` renders it instead of the Dashboard when the home URL
     has `?share`. Build and parse these URLs only through `src/lib/shareLinks.ts`. There's no
@@ -191,6 +192,17 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
   - Sign-in setup is visible via the public endpoint
     `identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey>`, which lists the authorised
     domains. To check a provider is enabled, POST `accounts:createAuthUri` with its `providerId`.
+- **Sign-in errors:** `auth.signIn()` maps Firebase error codes to friendly messages in
+  `auth.error`, shown in the sidebar (closing the popup isn't an error).
+- **In-app browsers:** Google blocks sign-in in apps' built-in webviews (Instagram, Facebook,
+  Messenger, TikTok…: "403 disallowed_useragent"), and that's where share links get opened.
+  `src/lib/inAppBrowser.ts` detects them by user agent. Sign-in then doesn't open Google at
+  all: the sidebar explains and offers "Copy link to this page". Only list known webviews;
+  apps using Safari View Controller / Custom Tabs (e.g. WhatsApp) work and mustn't match.
+- **Account deletion:** "Delete my account" (signed-in sidebar, inline two-step confirm) calls
+  `auth.deleteAccount()`: `visited.deleteAllData()` removes every list and share doc plus the
+  local copy, then `deleteUser`, re-authenticating with a popup if Firebase demands a recent
+  login. Share panel text tells people a share shows the list and their display name.
 - **Errors:** sync failures set `visited.syncError`, which the sidebar shows. Don't let Firestore
   promises go uncaught in click handlers.
 

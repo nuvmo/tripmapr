@@ -38,6 +38,30 @@ async function toggleSharing() {
   await visited.setSharing(!visited.shareEnabled, authStore.displayName);
 }
 
+// Copies the page's own address, for opening it in a regular browser from an app's
+// built-in one (where Google sign-in is blocked).
+const pageLinkCopied = ref(false);
+async function copyPageLink() {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    pageLinkCopied.value = true;
+    setTimeout(() => (pageLinkCopied.value = false), 2000);
+  } catch {
+    // clipboard unavailable: the app's own "Open in browser" menu still works
+  }
+}
+
+// "Delete my account": a two-step inline confirmation (the viewer has no confirm dialogs).
+const confirmingDelete = ref(false);
+const deletingAccount = ref(false);
+async function deleteAccount() {
+  deletingAccount.value = true;
+  const ok = await authStore.deleteAccount();
+  deletingAccount.value = false;
+  confirmingDelete.value = false;
+  if (ok) showNotice('Your account and all your lists have been deleted.');
+}
+
 async function copyShareLink() {
   if (!shareUrl.value) return;
   try {
@@ -85,6 +109,8 @@ interface Toast {
   code: string;
   name: string;
   wasAdded: boolean;
+  /** A plain notice instead of "Added/Removed X" with Undo. */
+  message?: string;
 }
 const toast = ref<Toast | null>(null);
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -141,6 +167,15 @@ function showToast(code: string, name: string, wasAdded: boolean) {
   }, 5000);
 }
 
+function showNotice(message: string) {
+  toastId += 1;
+  toast.value = { id: toastId, code: '', name: '', wasAdded: true, message };
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.value = null;
+  }, 5000);
+}
+
 // An undo toast refers to the list it was raised on; drop it when switching lists.
 watch(
   () => visited.activeListId,
@@ -163,6 +198,21 @@ function undoToast() {
     <div class="dashboard">
       <SheetSidebar v-model:expanded="sheetExpanded" label="Your countries">
         <ListSwitcher v-if="authStore.isSignedIn" />
+
+        <div v-if="authStore.error" class="sync-error" role="alert">
+          <span>{{ authStore.error }}</span>
+          <button
+            v-if="authStore.inAppBrowser"
+            type="button"
+            class="sync-error__action"
+            @click="copyPageLink"
+          >
+            {{ pageLinkCopied ? 'Copied!' : 'Copy link' }}
+          </button>
+          <button type="button" aria-label="Dismiss" @click="authStore.clearError()">
+            <FontAwesomeIcon icon="xmark" />
+          </button>
+        </div>
 
         <div v-if="visited.syncError" class="sync-error" role="alert">
           <span>{{ visited.syncError }}</span>
@@ -210,12 +260,65 @@ function undoToast() {
             <input type="text" readonly :value="shareUrl" @focus="($event.target as HTMLInputElement).select()" />
             <button type="button" @click="copyShareLink">{{ shareCopied ? 'Copied!' : 'Copy' }}</button>
           </div>
+          <p class="share-panel__note">
+            {{ visited.shareEnabled ? 'Anyone with the link can see' : 'Sharing lets anyone with the link see' }}
+            this list's countries and your name<template v-if="authStore.displayName">
+              ({{ authStore.displayName }})</template>.
+          </p>
+        </div>
+
+        <div v-if="authStore.isSignedIn" class="delete-account">
+          <button
+            v-if="!confirmingDelete"
+            type="button"
+            class="delete-account__start"
+            @click="confirmingDelete = true"
+          >
+            Delete my account
+          </button>
+          <div v-else class="delete-account__confirm" role="group" aria-label="Confirm account deletion">
+            <p>
+              This permanently deletes all your lists, your share links and your sign-in.
+              Google may ask you to confirm it's you.
+            </p>
+            <div class="delete-account__buttons">
+              <button
+                type="button"
+                class="delete-account__yes"
+                :disabled="deletingAccount"
+                @click="deleteAccount"
+              >
+                <FontAwesomeIcon icon="trash" />
+                {{ deletingAccount ? 'Deleting…' : 'Delete everything' }}
+              </button>
+              <button
+                type="button"
+                class="delete-account__no"
+                :disabled="deletingAccount"
+                @click="confirmingDelete = false"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
 
         <div v-if="authStore.ready && !authStore.isSignedIn" class="signin-prompt">
           <FontAwesomeIcon icon="cloud-arrow-up" class="signin-prompt__icon" />
           <p>Sign in to save across devices, keep multiple lists, and share them.</p>
-          <button type="button" class="signin-prompt__button" @click="authStore.signIn()">
+          <p v-if="authStore.inAppBrowserMessage" class="signin-prompt__warning">
+            {{ authStore.inAppBrowserMessage }}
+          </p>
+          <button
+            v-if="authStore.inAppBrowser"
+            type="button"
+            class="signin-prompt__button"
+            @click="copyPageLink"
+          >
+            <FontAwesomeIcon icon="link" />
+            {{ pageLinkCopied ? 'Link copied' : 'Copy link to this page' }}
+          </button>
+          <button v-else type="button" class="signin-prompt__button" @click="authStore.signIn()">
             <FontAwesomeIcon :icon="['fab', 'google']" />
             Sign in
           </button>
@@ -276,11 +379,17 @@ function undoToast() {
       </main>
 
       <div v-if="toast" :key="toast.id" class="toast" role="status">
-        <span>
-          <FontAwesomeIcon :icon="toast.wasAdded ? 'check' : 'xmark'" />
-          {{ toast.wasAdded ? 'Added' : 'Removed' }} <strong>{{ toast.name }}</strong>
+        <span v-if="toast.message">
+          <FontAwesomeIcon icon="check" />
+          {{ toast.message }}
         </span>
-        <button type="button" class="toast__undo" @click="undoToast">Undo</button>
+        <template v-else>
+          <span>
+            <FontAwesomeIcon :icon="toast.wasAdded ? 'check' : 'xmark'" />
+            {{ toast.wasAdded ? 'Added' : 'Removed' }} <strong>{{ toast.name }}</strong>
+          </span>
+          <button type="button" class="toast__undo" @click="undoToast">Undo</button>
+        </template>
       </div>
     </div>
   </div>
@@ -366,6 +475,11 @@ function undoToast() {
 .signin-prompt p {
   margin: 0;
   line-height: 1.45;
+}
+
+.signin-prompt__warning {
+  grid-column: 2;
+  color: var(--color-warning);
 }
 
 .signin-prompt__button {
@@ -553,6 +667,84 @@ function undoToast() {
 
 .share-panel__toggle:hover {
   background: var(--color-land-hover);
+}
+
+.share-panel__note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.delete-account__start {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  padding: 0.3rem 0;
+  min-height: 2rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.delete-account__start:hover {
+  color: var(--color-warning);
+}
+
+.delete-account__confirm {
+  border: 1px solid color-mix(in srgb, var(--color-warning) 60%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.82rem;
+}
+
+.delete-account__confirm p {
+  margin: 0 0 0.6rem;
+  line-height: 1.45;
+}
+
+.delete-account__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.delete-account__buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-account__buttons button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.delete-account__yes {
+  border: 1px solid var(--color-warning);
+  background: var(--color-warning);
+  color: var(--color-bg);
+}
+
+.delete-account__no {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.sync-error__action {
+  font-weight: 600;
+  color: var(--color-accent-strong) !important;
+  white-space: nowrap;
 }
 
 .share-panel__link {

@@ -356,6 +356,41 @@ export const useVisitedStore = defineStore('visited', {
       });
     },
 
+    /**
+     * Deletes all of the signed-in person's Firestore documents (every list and share) and
+     * the copy in this browser, leaving an empty main list. Throws if a delete fails.
+     */
+    async deleteAllData() {
+      const uid = this.syncedUid;
+      if (!uid) return;
+      // Stop listening first, so the deletes don't echo back into the UI mid-way.
+      unsubscribeMain?.();
+      unsubscribeLists?.();
+      unsubscribeMain = null;
+      unsubscribeLists = null;
+
+      const [lists, shares] = await Promise.all([
+        getDocs(collection(db, 'visited', uid, 'lists')),
+        getDocs(collection(db, 'shares', uid, 'lists')),
+      ]);
+      await Promise.all([
+        ...lists.docs.map((d) => deleteDoc(d.ref)),
+        ...shares.docs.map((d) => deleteDoc(d.ref)),
+        deleteDoc(shareRef(uid, MAIN_LIST_ID)),
+        deleteDoc(listRef(uid, MAIN_LIST_ID)),
+      ]);
+
+      // Clear the local copy too, or it would be merged back in at the next sign-in.
+      saveMainToStorage([]);
+      saveActiveListId(MAIN_LIST_ID);
+      // syncedUid stays set until sign-out, so a retry can still reach the account.
+      lastPushedJson.clear();
+      this.sharedListIds = [];
+      this.syncError = null;
+      this.lists = { [MAIN_LIST_ID]: mainList([]) };
+      this.activeListId = MAIN_LIST_ID;
+    },
+
     async setSharing(enabled: boolean, displayName: string | null) {
       const uid = this.syncedUid;
       if (!uid) return;

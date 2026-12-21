@@ -22,6 +22,9 @@ humorous fact about each one. Built from `SPEC.md`.
   share any list as a public, read-only page (`/?share=<uid>`, plus `&list=<listId>` for extra
   lists). Signed
   out, your list is kept in `localStorage`, and it merges into your account when you sign in.
+  You can delete your account and all its data from the sidebar. In apps' built-in browsers
+  (Instagram, Facebook…), where Google blocks sign-in, the app says so and offers to copy the
+  link for a regular browser.
 - **Light and dark themes** and a phone layout (a full-screen map with bottom sheets).
 - **Installable** as a web app ("Add to Home Screen" on iOS, "Install app" on Android and desktop
   Chrome). It opens full-screen with its own icon and respects the notch and home indicator.

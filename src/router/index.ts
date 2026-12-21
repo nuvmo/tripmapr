@@ -9,6 +9,8 @@ const router = createRouter({
     // App.vue makes that switch (see src/lib/shareLinks.ts for why shares use the query).
     { path: '/', name: 'dashboard', component: Dashboard },
     { path: '/country/:code', name: 'country', component: CountryDetail, props: true },
+    // Anything else (a mistyped or outdated link) goes to the map rather than a blank page.
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
   scrollBehavior() {
     return { top: 0 };
