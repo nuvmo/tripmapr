@@ -33,7 +33,7 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
 - `npm run build` writes to **`docs/`**, which is committed: GitHub Pages serves the site from
   `docs/` at `/tripmapr/` (production base path, set in `vite.config.ts`). Rebuild
   after source changes so `docs/` stays in sync; old hashed bundles get deleted, which is expected.
-- `public/404.html` is the SPA redirect trick so deep links (`/country/FR`, `/share/...`) work on
+- `public/404.html` is the SPA redirect trick so deep links (e.g. `/country/FR`) work on
   GitHub Pages; `index.html` restores the path before the router runs.
 - No unit test runner. Testing is Playwright **smoke tests** in `scripts/smoke-test*.mjs` that
   expect the dev server on port 5173: start it in the background
@@ -57,7 +57,15 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
 - `src/views/`
   - `Dashboard.vue` (`/`): sidebar + map + overlay panel, toasts, sharing, welcome card
   - `CountryDetail.vue` (`/country/:code`): full details with a `LocatorMap` globe
-  - `ShareView.vue` (`/share/:uid/:listId?`): read-only shared list
+  - `ShareView.vue`: read-only shared list at **`/?share=<uid>&list=<listId>`** (`list` is
+    omitted for the main list). `App.vue` renders it instead of the Dashboard when the home URL
+    has `?share`. Build and parse these URLs only through `src/lib/shareLinks.ts`. There's no
+    `/share/…` path route: the app wasn't public yet, so the old format was simply dropped.
+    - Why the query string: on GitHub Pages any path route is served by `404.html` with HTTP
+      404, and link-preview services discard 404s, so shares got no preview. The home URL
+      returns 200 with the OG tags. Previews are still the generic card, because crawlers don't
+      run JS. Per-list previews would need hosting with edge functions (e.g. Cloudflare Pages);
+      that was offered as a later option.
 - `src/components/`
   - `AppHeader.vue`: the always-dark mesh-gradient header (dashboard and detail page): sign-in on
     the left, `BrandMark` centred, `ThemeToggle` on the right. ShareView has its own header with
@@ -90,8 +98,8 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
 - `src/data/*.generated.ts`: **generated, don't hand-edit** (change `scripts/generate-data.mjs`
   and re-run).
 - `src/App.vue`: wraps the router view in `<KeepAlive include="Dashboard,ShareView">` so going to
-  a detail page and back keeps the panel, selection, zoom and scroll. Share pages are keyed by
-  path.
+  a detail page and back keeps the panel, selection, zoom and scroll. Each shared list is keyed
+  `share:<uid>:<listId>`.
 
 ## Data and map gotchas (learned the hard way)
 
@@ -152,7 +160,21 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
   cloud copy on sign-in. The active list ID is stored in `tripmapr:activeList`.
 - **Echo suppression:** `lastPushedJson` per list, so the store ignores its own Firestore
   snapshots coming back.
-- **Rules:** `firestore.rules` changes do nothing until deployed.
+- **Rules:** `firestore.rules` enforces ownership **and document shape**: only the fields the app
+  writes, `entries` a list of at most 300, text fields length-capped (list names 60, display
+  name 100), and list IDs at most 40 chars. The rules language has no loops, so individual
+  entries aren't checked. **If the store ever writes a new field, add it to the rules or the
+  write will be rejected.**
+  - **Testing rules:** run them in the Firestore emulator with
+    `npx firebase-tools emulators:exec --only firestore --project demo-tripmapr "node <test>"`.
+    Write the test with the app's own Firebase SDK and
+    `connectFirestoreEmulator(db, '127.0.0.1', 8080, { mockUserToken: { user_id } })`. It last
+    passed 31 allow/deny cases on 2026-12-21.
+  - **Emulator caveats:** it needs Java, and this machine has none (only Apple's stub). Download
+    a portable Temurin JRE into the scratchpad and set `JAVA_HOME`/`PATH`. The sandbox also
+    blocks `~/.config`, so set `HOME` and `XDG_CONFIG_HOME` to a scratch folder. Delete the
+    `firestore-debug.log` it leaves in the repo.
+- **Deploying:** `firestore.rules` changes do nothing until deployed.
   - `firebase.json` and `.firebaserc` point at project `tripmapr-98eb7`. There's no
     Firebase CLI installed, so the user deploys via the console or
     `npx firebase-tools deploy --only firestore:rules` (needs their login).
@@ -225,10 +247,10 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
     16px. Its pin must match `ICON_PIN` in the generator script.
   - `public/brand/*.png` (apple-touch-icon, og-image 1200×630, logo-dark/light) are generated
     by `scripts/generate-brand-assets.mjs`. Re-run it after any logo change.
-- **Link previews:** `index.html` **and** `public/404.html` carry Open Graph and Twitter tags with
-  absolute `https://nuvmo.github.io/tripmapr/...` URLs. `404.html` needs them because Pages
-  serves it, with HTTP 404, for direct share links. Some link unfurlers skip 404 responses, and
-  crawlers don't run JS, so previews are always the generic card, never per-list.
+- **Link previews:** `index.html` carries Open Graph and Twitter tags with absolute
+  `https://nuvmo.github.io/tripmapr/...` URLs. Share links (`/?share=…`) are served from it with
+  200, so they get the generic card. `public/404.html` has no preview tags: everything served
+  through it returns 404, which unfurlers skip.
 - **Tab titles:** pages use `usePageTitle()`: "Japan · Tripmapr", "<list name> · Tripmapr",
   otherwise "Tripmapr — where ya been?".
 
@@ -242,11 +264,15 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
     `<repo root>/node_modules/playwright/index.mjs`.
   - Start the dev server with its output going to a log, and wait for Vite's `ready` line before
     running scripts. Polling with curl can pass too early.
-  - **Share pages** need a real shared list, so test them by injecting state:
+  - **Share pages** need a real shared list, so test them by injecting state (**dev server
+    only**: `__vueParentComponent` doesn't exist in production builds):
     `document.querySelector('.share').__vueParentComponent.setupState` (set `loading`,
     `notFound`, `listName`, `displayName`, `codes`). The stats and map won't reflect injected
     codes. The Firestore listener keeps the network busy, so use `waitUntil: 'load'`, not
-    `networkidle`. `/share/<anything>` shows the "not found" state with the real header.
+    `networkidle`. `/?share=<anything>` shows the "not found" state with the real header.
+  - To test the production build with GitHub Pages behaviour (including the 404 status for
+    unknown paths), serve `docs/` at `/tripmapr/` with a tiny Node server that falls back to
+    `404.html` with status 404.
 - **Testing signed-in UI.** Google sign-in can't be automated. Fake it in Playwright through Pinia:
   `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('auth'|'visited')`
   (set `auth.user`, call `visited.add(...)`). Say clearly in the report that real Firestore

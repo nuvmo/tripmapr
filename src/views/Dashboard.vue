@@ -14,6 +14,7 @@ import { useAuthStore } from '../stores/auth';
 import { countries, type Country } from '../data/countries.generated';
 import { CONTINENT_ORDER, continentName } from '../lib/continents';
 import { usePageTitle } from '../lib/pageTitle';
+import { shareLocation } from '../lib/shareLinks';
 
 const visited = useVisitedStore();
 const authStore = useAuthStore();
@@ -22,9 +23,12 @@ usePageTitle(() => null);
 
 const shareUrl = computed(() => {
   if (!visited.syncedUid) return '';
-  const params: Record<string, string> = { uid: visited.syncedUid };
-  if (visited.activeListId !== MAIN_LIST_ID) params.listId = visited.activeListId;
-  const { href } = router.resolve({ name: 'share', params });
+  const { href } = router.resolve(
+    shareLocation({
+      uid: visited.syncedUid,
+      listId: visited.activeListId !== MAIN_LIST_ID ? visited.activeListId : undefined,
+    }),
+  );
   return `${window.location.origin}${href}`;
 });
 const shareCopied = ref(false);

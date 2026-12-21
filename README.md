@@ -19,7 +19,8 @@ humorous fact about each one. Built from `SPEC.md`.
   and continents covered. Your visited list is grouped by continent, and continent filters dim
   the rest of the map.
 - **Accounts (optional):** sign in with Google to sync across devices, keep multiple lists, and
-  share any list as a public, read-only page (`/share/:uid` or `/share/:uid/:listId`). Signed
+  share any list as a public, read-only page (`/?share=<uid>`, plus `&list=<listId>` for extra
+  lists). Signed
   out, your list is kept in `localStorage`, and it merges into your account when you sign in.
 - **Light and dark themes** and a phone layout (a full-screen map with bottom sheets).
 
@@ -85,8 +86,9 @@ npm run build   # type-check (vue-tsc) + production build into docs/
 
 The site is hosted on GitHub Pages from the committed `docs/` folder, at `/tripmapr/` (https://nuvmo.github.io/tripmapr/)
 (the production `base` in `vite.config.ts`). Run `npm run build` and commit `docs/` along with
-your source changes. `public/404.html` redirects deep links such as `/country/FR` and
-`/share/...` back into the single-page app.
+your source changes. `public/404.html` redirects deep links such as `/country/FR` back into the
+single-page app. GitHub Pages serves that page with HTTP 404, and link-preview services ignore
+404s, so share links use the home URL's query string (`/?share=…`), which returns 200.
 
 Firestore rules only take effect once deployed. `firebase.json` and `.firebaserc` are set up for
 the project, so you can either run `npx firebase-tools deploy --only firestore:rules` or paste

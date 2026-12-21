@@ -1,26 +1,89 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in user can only read/write their own lists: the main list
+
+    // ---- Helpers --------------------------------------------------------------
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Document IDs the app generates are short (Firestore auto-IDs are 20 chars).
+    function validId(id) {
+      return id.size() > 0 && id.size() <= 40;
+    }
+
+    // A visited-countries list. The rules language has no loops, so individual
+    // entries ({code, addedAt}) can't be checked, but capping the length bounds
+    // the document: there are only 239 countries and territories.
+    function validEntries(d) {
+      return d.entries is list && d.entries.size() <= 300;
+    }
+
+    // Optional text field: absent, null, or a string of at most `max` chars.
+    function optionalText(d, key, max) {
+      return !(key in d) || d[key] == null || (d[key] is string && d[key].size() <= max);
+    }
+
+    // Required, non-empty text field of at most `max` chars.
+    function requiredText(d, key, max) {
+      return key in d && d[key] is string && d[key].size() > 0 && d[key].size() <= max;
+    }
+
+    // visited/{uid}: the main list, written as {entries, name}.
+    function validMainList(d) {
+      return d.keys().hasOnly(['entries', 'name'])
+        && validEntries(d)
+        && optionalText(d, 'name', 60);
+    }
+
+    // visited/{uid}/lists/{listId}: an extra list, written as {entries, name, createdAt}.
+    function validExtraList(d) {
+      return d.keys().hasOnly(['entries', 'name', 'createdAt'])
+        && validEntries(d)
+        && requiredText(d, 'name', 60)
+        && optionalText(d, 'createdAt', 40);
+    }
+
+    // shares/...: a public snapshot, written as {entries, displayName, listName}.
+    function validShare(d) {
+      return d.keys().hasOnly(['entries', 'displayName', 'listName'])
+        && validEntries(d)
+        && optionalText(d, 'displayName', 100)
+        && optionalText(d, 'listName', 60);
+    }
+
+    // ---- Private lists ----------------------------------------------------------
+    // Each signed-in user can only read and write their own lists: the main list
     // at visited/{uid} plus any extra lists at visited/{uid}/lists/{listId}.
+    // Writes must match the shapes above (create/update see the merged result).
+
     match /visited/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validMainList(request.resource.data);
 
       match /lists/{listId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validId(listId)
+          && validExtraList(request.resource.data);
       }
     }
 
-    // Public, read-only snapshots a user opts into publishing (shares/{uid} for
-    // the main list, shares/{uid}/lists/{listId} for the others); only the
-    // owner can create/update/delete their own shares.
+    // ---- Public shares ----------------------------------------------------------
+    // Read-only snapshots a user opts into publishing (shares/{uid} for the main
+    // list, shares/{uid}/lists/{listId} for the others). Anyone can read them;
+    // only the owner can create, update or delete them, and only in the share shape.
+
     match /shares/{uid} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validShare(request.resource.data);
 
       match /lists/{listId} {
         allow read: if true;
-        allow write: if request.auth != null && request.auth.uid == uid;
+        allow delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validId(listId)
+          && validShare(request.resource.data);
       }
     }
   }
