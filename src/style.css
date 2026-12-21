@@ -83,12 +83,18 @@
 /* One height for every header (AppHeader and the share page), so pages don't jump. */
 :root {
   --app-header-height: 4.5rem;
+  /* Notch / status bar and home-indicator insets. Non-zero only when installed as a
+     full-screen web app on iOS (viewport-fit=cover); 0 everywhere else. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* The height actually visible between the browser's bars. On iOS (Safari, Brave…) plain
      vh is the height with the bars hidden, so a "82vh" sheet ran off the top of the screen. */
   --visible-height: 100vh;
   /* Tallest a bottom sheet may be: its top always stays below the header, so its handle or
      close button can't be pushed off-screen. */
-  --sheet-max-height: calc(var(--visible-height) - var(--app-header-height) - 0.75rem);
+  --sheet-max-height: calc(
+    var(--visible-height) - var(--app-header-height) - var(--safe-top) - 0.75rem
+  );
 }
 
 @supports (height: 100dvh) {
@@ -162,7 +168,8 @@ a {
 @media (max-width: 760px) {
   :root {
     /* Collapsed height of the phone sidebar sheet (SheetSidebar). */
-    --drawer-peek: 9.5rem;
+    /* Includes the home-indicator inset, so the peek's content sits above it. */
+    --drawer-peek: calc(9.5rem + var(--safe-bottom));
   }
 
   .has-country-panel--open {

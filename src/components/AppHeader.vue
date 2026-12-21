@@ -48,8 +48,9 @@ authStore.listen();
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--app-header-height);
-  padding: 0 1.5rem;
+  /* Extends under the status bar when installed full-screen on iOS (--safe-top). */
+  height: calc(var(--app-header-height) + var(--safe-top));
+  padding: var(--safe-top) 1.5rem 0;
   background-color: var(--color-header-bg);
   background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
@@ -59,7 +60,7 @@ authStore.listen();
 .auth-button {
   position: absolute;
   left: 1.5rem;
-  top: 50%;
+  top: calc(50% + var(--safe-top) / 2);
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
@@ -93,14 +94,14 @@ authStore.listen();
 .app-header__theme {
   position: absolute;
   right: 1.5rem;
-  top: 50%;
+  top: calc(50% + var(--safe-top) / 2);
   transform: translateY(-50%);
 }
 
 @media (max-width: 760px) {
   .app-header {
     /* Equal on both sides (room for the wider theme toggle), so the logo stays truly centred. */
-    padding: 0 5.4rem;
+    padding: var(--safe-top) 5.4rem 0;
   }
 
   .auth-button {
@@ -125,7 +126,7 @@ authStore.listen();
 
 @media (max-width: 340px) {
   .app-header {
-    padding: 0 5rem;
+    padding: var(--safe-top) 5rem 0;
   }
 
   .auth-button {

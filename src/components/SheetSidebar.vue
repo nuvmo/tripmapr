@@ -138,7 +138,7 @@ function onFocusIn(ev: FocusEvent) {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    padding: 0.1rem 1rem 1.25rem;
+    padding: 0.1rem 1rem calc(1.25rem + var(--safe-bottom));
     gap: 0.9rem;
   }
 

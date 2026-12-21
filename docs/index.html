@@ -5,7 +5,16 @@
     <!-- Vite prefixes these public-folder paths with the /tripmapr/ base at build time. -->
     <link rel="icon" type="image/svg+xml" href="/tripmapr/favicon.svg" />
     <link rel="apple-touch-icon" href="/tripmapr/brand/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Installable web app: manifest (paths inside are relative, so it works under /tripmapr/). -->
+    <link rel="manifest" href="/tripmapr/manifest.webmanifest" />
+    <!-- viewport-fit=cover lets the app draw under the notch/home indicator when installed;
+         layout pads for them with env(safe-area-inset-*) via --safe-top/--safe-bottom. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- iOS home-screen app: name under the icon, and a status bar that shows the dark
+         header through it (black-translucent). -->
+    <meta name="apple-mobile-web-app-title" content="Tripmapr" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="description" content="Track the countries you've been to on an interactive map, with a fun or humorous fact for each one." />
     <title>Tripmapr — where ya been?</title>
     <meta name="theme-color" content="#141a20" />
@@ -55,8 +64,8 @@
         }
       })(window.location);
     </script>
-    <script type="module" crossorigin src="/tripmapr/assets/index-CgxSS6up.js"></script>
-    <link rel="stylesheet" crossorigin href="/tripmapr/assets/index-BWiTcyiV.css">
+    <script type="module" crossorigin src="/tripmapr/assets/index-DiNR2Wri.js"></script>
+    <link rel="stylesheet" crossorigin href="/tripmapr/assets/index-B5ZysGkA.css">
   </head>
   <body>
     <div id="app"></div>

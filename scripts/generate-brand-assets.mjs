@@ -7,6 +7,10 @@
 // Outputs:
 //   apple-touch-icon.png  180×180  home-screen icon (same pin as public/favicon.svg, full-bleed:
 //                                  iOS rounds the corners itself)
+//   icon-192.png          192×192  web app manifest icon (rounded tile, like the favicon)
+//   icon-512.png          512×512  web app manifest icon (rounded tile)
+//   icon-maskable-512.png 512×512  manifest "maskable" icon: full-bleed, pin kept well inside
+//                                  the central safe zone, so Android can crop it to any shape
 //   og-image.png          1200×630 link-preview card (og:image / twitter:image)
 //   logo-dark.png         wordmark + tagline for dark backgrounds (transparent)
 //   logo-light.png        wordmark + tagline for light backgrounds (transparent)
@@ -64,11 +68,23 @@ const land = feature(topo, topo.objects.countries).features.filter((f) => f.id !
 const projection = geoNaturalEarth1().fitSize([1500, 760], { type: 'FeatureCollection', features: land });
 const mapPath = land.map((f) => geoPath(projection)(f) ?? '').join(' ');
 
+// The favicon design (rounded dark tile + pin) at a given pixel size, with transparent corners.
+const tileIcon = (px) => `<svg viewBox="0 0 64 64" width="${px}" height="${px}" style="display:block">
+  <rect width="64" height="64" rx="14" fill="${DARK.bg}"/>${ICON_PIN(DARK)}</svg>`;
+
 const pages = {
   'apple-touch-icon.png': {
     size: [180, 180],
     html: `<div style="width:180px;height:180px;background:${DARK.bg};display:flex;align-items:center;justify-content:center">
       <svg viewBox="0 0 64 64" width="180" height="180">${ICON_PIN(DARK)}</svg></div>`,
+  },
+  'icon-192.png': { size: [192, 192], html: tileIcon(192), transparent: true },
+  'icon-512.png': { size: [512, 512], html: tileIcon(512), transparent: true },
+  'icon-maskable-512.png': {
+    size: [512, 512],
+    // Full-bleed background; the pin is scaled to 80% about the centre, inside the 40%-radius safe circle.
+    html: `<div style="width:512px;height:512px;background:${DARK.bg}">
+      <svg viewBox="0 0 64 64" width="512" height="512"><g transform="translate(32 32) scale(0.8) translate(-32 -32)">${ICON_PIN(DARK)}</g></svg></div>`,
   },
   'og-image.png': {
     size: [1200, 630],

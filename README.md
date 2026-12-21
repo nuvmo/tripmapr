@@ -23,6 +23,8 @@ humorous fact about each one. Built from `SPEC.md`.
   lists). Signed
   out, your list is kept in `localStorage`, and it merges into your account when you sign in.
 - **Light and dark themes** and a phone layout (a full-screen map with bottom sheets).
+- **Installable** as a web app ("Add to Home Screen" on iOS, "Install app" on Android and desktop
+  Chrome). It opens full-screen with its own icon and respects the notch and home indicator.
 
 ## Stack
 

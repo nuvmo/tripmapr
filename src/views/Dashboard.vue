@@ -625,7 +625,7 @@ function undoToast() {
 @media (max-width: 760px) {
   /* Below the header, clear of the bottom sheets. */
   .toast {
-    top: 4.25rem;
+    top: calc(var(--app-header-height) + var(--safe-top) + 0.75rem);
     bottom: auto;
     white-space: nowrap;
   }

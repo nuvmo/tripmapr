@@ -270,6 +270,10 @@ function close() {
     z-index: 15;
   }
 
+  .panel__body {
+    padding-bottom: calc(1rem + var(--safe-bottom));
+  }
+
   .panel--fit {
     height: auto;
     max-height: min(calc(var(--visible-height) * 0.75), var(--sheet-max-height));

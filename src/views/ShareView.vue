@@ -178,8 +178,8 @@ onBeforeUnmount(() => {
   grid-template-areas: 'title brand actions';
   align-items: center;
   gap: 1rem;
-  height: var(--app-header-height);
-  padding: 0 1.5rem;
+  height: calc(var(--app-header-height) + var(--safe-top));
+  padding: var(--safe-top) 1.5rem 0;
   background-color: var(--color-header-bg);
   background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
@@ -266,7 +266,7 @@ onBeforeUnmount(() => {
      title and link drop into the sub-bar below it. */
   .share__header {
     grid-template-areas: '. brand actions';
-    padding: 0 1rem;
+    padding: var(--safe-top) 1rem 0;
     column-gap: 0.75rem;
   }
 
