@@ -213,10 +213,15 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
   **always dark**, whatever theme is selected: it has the `.always-dark` class (AppHeader and
   ShareView's header), which reuses the dark theme's values from the `[data-theme='dark']` block
   in `style.css`. Everything else follows the user's theme.
+- **Header height.** Both headers (AppHeader and the share header) use a fixed
+  `height: var(--app-header-height)`, which is 4.5rem on desktop and 3.5rem on phones, defined
+  in `style.css`. Keep it that way so pages don't jump.
 - **Share page header.** On desktop it's a three-column grid: list name on the left (the `<h1>`,
-  truncated), `BrandMark` centred, and "Track your own trips" + `ThemeToggle` on the right. On
-  phones it's two rows: brand centred with the toggle, then the list name (wraps to 2 lines) and
-  "Try Tripmapr".
+  truncated, with the owner line under it), `BrandMark` centred, and "Track your own trips" +
+  `ThemeToggle` on the right. On phones the header matches the main one (brand centred, toggle
+  right). The list name, owner line and "Try Tripmapr" move to a `.share__subbar` below it.
+  The title text is computed once (`titleText`/`subtitleText`) and rendered in both places;
+  the hidden copy is `display: none`, so only one `<h1>` is exposed.
 - **Dark is the default theme**, regardless of the OS setting. A theme picked with the toggle
   (`tripmapr:theme` in `localStorage`) wins. The default and the key are used in two places that
   must agree: the pre-paint script in `index.html` and `src/stores/theme.ts`, which takes the key

@@ -80,6 +80,17 @@
   color: var(--color-text);
 }
 
+/* One height for every header (AppHeader and the share page), so pages don't jump. */
+:root {
+  --app-header-height: 4.5rem;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --app-header-height: 3.5rem;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

@@ -48,8 +48,8 @@ authStore.listen();
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 4.5rem;
-  padding: 0.75rem 1.5rem;
+  height: var(--app-header-height);
+  padding: 0 1.5rem;
   background-color: var(--color-header-bg);
   background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
@@ -99,8 +99,8 @@ authStore.listen();
 
 @media (max-width: 760px) {
   .app-header {
-    min-height: 3.5rem;
-    padding: 0.5rem 5.4rem 0.5rem 3.4rem;
+    /* Equal on both sides (room for the wider theme toggle), so the logo stays truly centred. */
+    padding: 0 5.4rem;
   }
 
   .auth-button {
@@ -125,7 +125,7 @@ authStore.listen();
 
 @media (max-width: 340px) {
   .app-header {
-    padding: 0.5rem 5rem 0.5rem 3rem;
+    padding: 0 5rem;
   }
 
   .auth-button {

@@ -162,8 +162,6 @@ function undoToast() {
 
     <div class="dashboard">
       <SheetSidebar v-model:expanded="sheetExpanded" label="Your countries">
-        <SearchBox @pick="onSearchPick" />
-
         <ListSwitcher v-if="authStore.isSignedIn" />
 
         <div v-if="visited.syncError" class="sync-error" role="alert">
@@ -195,7 +193,11 @@ function undoToast() {
             </button>
           </div>
         </section>
-        <StatsPanel v-else />
+
+        <!-- Below the list picker / welcome card, above the stats. -->
+        <SearchBox @pick="onSearchPick" />
+
+        <StatsPanel v-if="visited.entries.length" />
 
         <VisitedList :selected-code="selectedCode" @select="selectCountry($event)" @remove="onRemove" />
 

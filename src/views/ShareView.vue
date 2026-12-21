@@ -32,6 +32,14 @@ const mapRef = ref<InstanceType<typeof WorldMap> | null>(null);
 const mapAreaEl = ref<HTMLElement | null>(null);
 const visitedSet = computed(() => new Set(codes.value));
 const noFilter = new Set<string>();
+
+// Header title: the list name, or "<owner>'s visited countries"; owner line when named.
+const titleText = computed(
+  () => listName.value || `${displayName.value ?? 'Someone'}'s visited countries`,
+);
+const subtitleText = computed(() =>
+  listName.value ? (displayName.value ? `${displayName.value}'s visited countries` : 'Shared visited countries') : null,
+);
 usePageTitle(() => {
   if (loading.value || notFound.value) return null;
   if (listName.value) return listName.value;
@@ -93,28 +101,26 @@ onBeforeUnmount(() => {
 <template>
   <div class="share">
     <header class="share__header always-dark">
-      <BrandMark class="share__brand" />
-      <div class="share__title">
-        <template v-if="listName">
-          <h1>{{ listName }}</h1>
-          <p class="share__list-name">
-            {{ displayName ? `${displayName}'s visited countries` : 'Shared visited countries' }}
-          </p>
-        </template>
-        <h1 v-else>
-          <span v-if="displayName">{{ displayName }}'s</span>
-          <span v-else>Someone's</span>
-          visited countries
-        </h1>
+      <!-- Desktop: the list title sits in the header. Phones: it moves to the sub-bar below,
+           so this header stays the same height as the main one. -->
+      <div class="share__title share__title--in-header">
+        <h1>{{ titleText }}</h1>
+        <p v-if="subtitleText" class="share__list-name">{{ subtitleText }}</p>
       </div>
+      <BrandMark class="share__brand" />
       <div class="share__actions">
-        <router-link to="/" class="share__cta">
-          <span class="share__cta-long">Track your own trips</span>
-          <span class="share__cta-short">Try Tripmapr</span>
-        </router-link>
+        <router-link to="/" class="share__cta">Track your own trips</router-link>
         <ThemeToggle />
       </div>
     </header>
+
+    <div class="share__subbar">
+      <div class="share__title">
+        <h1>{{ titleText }}</h1>
+        <p v-if="subtitleText" class="share__list-name">{{ subtitleText }}</p>
+      </div>
+      <router-link to="/" class="share__cta">Try Tripmapr</router-link>
+    </div>
 
     <p v-if="loading" class="share__status">Loading…</p>
     <p v-else-if="notFound" class="share__status">
@@ -172,8 +178,8 @@ onBeforeUnmount(() => {
   grid-template-areas: 'title brand actions';
   align-items: center;
   gap: 1rem;
-  min-height: 4.5rem;
-  padding: 0.75rem 1.5rem;
+  height: var(--app-header-height);
+  padding: 0 1.5rem;
   background-color: var(--color-header-bg);
   background-image: var(--header-mesh);
   border-bottom: 1px solid var(--color-border);
@@ -188,9 +194,11 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.share__header h1 {
+.share__header h1,
+.share__subbar h1 {
   margin: 0;
   font-size: 1.3rem;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -199,13 +207,16 @@ onBeforeUnmount(() => {
 .share__list-name {
   margin: 0.15rem 0 0;
   font-size: 0.9rem;
+  line-height: 1.3;
   color: var(--color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.share__cta-short {
+
+/* Phones only: the list title and link, under the header. */
+.share__subbar {
   display: none;
 }
 
@@ -251,53 +262,39 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 760px) {
-  /* Two rows on phones: brand (centred) + toggle, then the list title + link. */
+  /* Phones: the header matches the main one (brand centred, toggle right); the list
+     title and link drop into the sub-bar below it. */
   .share__header {
-    min-height: 3.5rem;
-    padding: 0.5rem 1rem 0.65rem;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas:
-      '. brand toggle'
-      'title title cta';
-    row-gap: 0.5rem;
+    grid-template-areas: '. brand actions';
+    padding: 0 1rem;
     column-gap: 0.75rem;
   }
 
-  .share__actions {
-    display: contents;
-  }
-
-  .share__actions > .share__cta {
-    grid-area: cta;
-    justify-self: end;
-  }
-
-  .share__actions > :last-child {
-    grid-area: toggle;
-    justify-self: end;
-  }
-
-  /* Phones have less width: let a long list name wrap to two lines before truncating. */
-  .share__header h1 {
-    font-size: 1.05rem;
-    line-height: 1.25;
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-
-  .share__list-name {
-    font-size: 0.8rem;
-  }
-
-  .share__cta-long {
+  .share__title--in-header,
+  .share__header .share__cta {
     display: none;
   }
 
-  .share__cta-short {
-    display: inline;
+  .share__subbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .share__subbar .share__title {
+    flex: 1;
+  }
+
+  .share__subbar h1 {
+    font-size: 1rem;
+  }
+
+  .share__subbar .share__list-name {
+    font-size: 0.78rem;
   }
 
   .share__body {
