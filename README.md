@@ -99,6 +99,18 @@ Firestore rules only take effect once deployed. `firebase.json` and `.firebaserc
 the project, so you can either run `npx firebase-tools deploy --only firestore:rules` or paste
 `firestore.rules` into the Firebase console.
 
+### Admin report
+
+`npm run admin` prints every user, their lists (country and continent counts) and their share
+links, plus the most-listed countries. Add `--countries` for each list's countries,
+`--user <uid>` for one person, or `--json`. It's a local, read-only script using the Firebase
+Admin SDK with your own Google credentials, and nothing to do with the web app. One-time setup:
+
+```sh
+gcloud auth application-default login
+gcloud auth application-default set-quota-project tripmapr-98eb7
+```
+
 ### Smoke tests
 
 `scripts/smoke-test*.mjs` are Playwright smoke tests that run against the dev server:

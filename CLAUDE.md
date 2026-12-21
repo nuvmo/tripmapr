@@ -176,8 +176,8 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
     Write the test with the app's own Firebase SDK and
     `connectFirestoreEmulator(db, '127.0.0.1', 8080, { mockUserToken: { user_id } })`. It last
     passed 31 allow/deny cases on 2026-12-21.
-  - **Emulator caveats:** it needs Java, and this machine has none (only Apple's stub). Download
-    a portable Temurin JRE into the scratchpad and set `JAVA_HOME`/`PATH`. The sandbox also
+  - **Emulator caveats:** it needs Java (**25+** since firebase-tools 16), and this machine has
+    none (only Apple's stub). Download a portable Temurin JRE into the scratchpad and set `JAVA_HOME`/`PATH`. The sandbox also
     blocks `~/.config`, so set `HOME` and `XDG_CONFIG_HOME` to a scratch folder. Delete the
     `firestore-debug.log` it leaves in the repo.
 - **Deploying:** `firestore.rules` changes do nothing until deployed.
@@ -203,6 +203,19 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
   `auth.deleteAccount()`: `visited.deleteAllData()` removes every list and share doc plus the
   local copy, then `deleteUser`, re-authenticating with a popup if Firebase demands a recent
   login. Share panel text tells people a share shows the list and their display name.
+- **Admin report:** `npm run admin` (`admin/report.mjs`) prints every user, their lists,
+  country counts and share links. Flags: `--countries`, `--user <uid>`, `--json`.
+  - It uses the **Admin SDK** (dev dependency `firebase-admin`), which bypasses the rules, with
+    the user's own gcloud Application Default Credentials (`gcloud auth application-default
+    login` + `set-quota-project tripmapr-98eb7`). No key files; `.gitignore` blocks them anyway.
+  - It's deliberately **not part of the web app**: an in-app admin view would need an admin
+    exception in the rules, and hiding a page with `import.meta.env.DEV` protects no data.
+    Never add admin reads to the app or the rules.
+  - It imports `src/data/countries.generated.ts` and `src/lib/continents.ts` directly (Node 22.6+
+    strips TS types), so those must stay free of non-erasable TS syntax (enums, namespaces).
+  - Test it against the emulators (`FIRESTORE_EMULATOR_HOST` / `FIREBASE_AUTH_EMULATOR_HOST`
+    switch it over). The auth emulator only starts with an `emulators.auth` block in
+    `firebase.json`; use a scratch copy via `--config` rather than changing the repo's.
 - **Errors:** sync failures set `visited.syncError`, which the sidebar shows. Don't let Firestore
   promises go uncaught in click handlers.
 

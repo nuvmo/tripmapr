@@ -23,3 +23,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase service-account keys (the admin report uses gcloud credentials instead; never commit keys)
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+firestore-debug.log
+firebase-debug.log
