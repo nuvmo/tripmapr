@@ -83,6 +83,18 @@
 /* One height for every header (AppHeader and the share page), so pages don't jump. */
 :root {
   --app-header-height: 4.5rem;
+  /* The height actually visible between the browser's bars. On iOS (Safari, Brave…) plain
+     vh is the height with the bars hidden, so a "82vh" sheet ran off the top of the screen. */
+  --visible-height: 100vh;
+  /* Tallest a bottom sheet may be: its top always stays below the header, so its handle or
+     close button can't be pushed off-screen. */
+  --sheet-max-height: calc(var(--visible-height) - var(--app-header-height) - 0.75rem);
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --visible-height: 100dvh;
+  }
 }
 
 @media (max-width: 760px) {

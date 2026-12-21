@@ -104,7 +104,7 @@ const toneLabel: Record<string, string> = {
 
 <style scoped>
 .page {
-  min-height: 100vh;
+  min-height: var(--visible-height);
   display: flex;
   flex-direction: column;
 }

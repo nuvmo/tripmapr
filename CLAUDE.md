@@ -202,6 +202,15 @@ node scripts/generate-brand-assets.mjs  # render public/brand/*.png (icon, link 
   - The map is full-screen, the sidebar is a bottom sheet, and the country panel is a bottom
     sheet above it (z-index 15 > 12).
   - Toasts sit at the top, under the header.
+  - **Never size things with plain `vh`.** On iOS browsers (Safari, Brave…) `vh` is the height
+    with the browser bars hidden, so an `82vh` sheet ran off the top of the screen in Brave,
+    hiding its handle and the panel's close button. Use `var(--visible-height)` (`100dvh`, with
+    a `100vh` fallback). Cap bottom sheets at `var(--sheet-max-height)` so their top stays
+    below the header.
+  - Test in WebKit, the engine every iOS browser uses. Install it with
+    `PLAYWRIGHT_BROWSERS_PATH=<scratchpad>/pw-browsers npx playwright install webkit`, then run
+    with `pw.webkit.launch()` and the same env var. Playwright can't show real browser bars or
+    the on-screen keyboard, so also test short viewports (e.g. 390×520) and confirm on a device.
   - Map padding-bottom and the launcher position use `--drawer-peek`.
 - **Selecting a country:**
   - From search, lists or suggestions: fly to it (`selectCountry(code)` → `focusCountry(..., true)`).

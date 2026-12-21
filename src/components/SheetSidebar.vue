@@ -112,7 +112,7 @@ function onFocusIn(ev: FocusEvent) {
   }
 
   .sheet--expanded {
-    height: 82vh;
+    height: min(calc(var(--visible-height) * 0.82), var(--sheet-max-height));
   }
 
   .sheet__handle {

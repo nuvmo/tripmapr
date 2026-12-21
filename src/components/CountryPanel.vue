@@ -264,7 +264,7 @@ function close() {
     right: 0;
     bottom: 0;
     width: auto;
-    height: 75vh;
+    height: min(calc(var(--visible-height) * 0.75), var(--sheet-max-height));
     border-radius: 16px 16px 0 0;
     border-bottom: none;
     z-index: 15;
@@ -272,7 +272,7 @@ function close() {
 
   .panel--fit {
     height: auto;
-    max-height: 75vh;
+    max-height: min(calc(var(--visible-height) * 0.75), var(--sheet-max-height));
   }
 
   /* Sit above the collapsed sidebar sheet (see SheetSidebar). */
